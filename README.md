@@ -1,0 +1,60 @@
+# Logarithmic Upload for Private Information Retrieval and Short Keys for Distributed Point Functions
+
+Read the [17-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
+
+## What is proved
+
+* For fixed m ≥ 2 and integer k ≥ 1, one round of linear PIR protects against every proper coalition. For 2^n database bits a constant C depending on m and k gives n ≤ q ≤ Cn query bits per server and B^k ≤ C·2^n for the reply length B. The theorem includes a separate arbitrary-length version and a counting lower bound.
+* Algorithm 1 uses a dealer and independently generated two-party vector keys on every directed edge. Each party gets 2(m−1)(κ+q(κ+2)+B) bits. It is polynomial-time in the seed length κ for each fixed polynomial domain cap. The constants are large and the local algorithm enumerates the query alphabet.
+* Algorithm 2 shares the right roots recursively and fingerprints the common corrections. A key uses at most 5(n+1+mκ) bits. The guarantee is about communication. Repair, inversion and evaluation may take exponential work.
+* Each DPF yields a one-round computational PIR with one bit returned by each server. The uncompiled, linear PIR has perfect query privacy and a longer answer.
+
+Security is for the joint keys of a fixed proper coalition. The Lean results reduce its advantage to gaps of explicit PRG tests. No one is given free access to slow evaluation. The formal development includes exact finite results and operation counts. It does not mechanize asymptotic machine classes, the Python runtime, or the security of any particular primitive.
+
+## Reproduce
+
+Run commands from this directory with Python 3.10 or newer. The experiments need only the standard library. A prepared installation of Lean 4.19.0 and mathlib v4.19.0 is the fastest way to replay the proof.
+
+~~~sh
+python -B tools/experiments.py
+python -B tools/verify.py --lean /path/to/lean --mathlib /path/to/mathlib -j 3
+python -B tools/paper.py
+~~~
+
+To check the files against the release manifest, run `python -B tools/integrity.py` before rebuilding the PDF. After rebuilding, byte-level checks of the PDF may differ because of metadata.
+
+The last command in the code block uses pdfLaTeX with the packages listed in the preamble. It runs three passes, checks the log and replaces the local PDF. Test programs may print different elapsed times. The deterministic wire test uses explicit fixed tapes. Some supplementary tree checks draw fresh example roots.
+
+### Using Lake on a fresh machine
+
+Install elan and Python, then obtain the pinned dependency and its cache. The first two Lake commands need network access and sufficient space for mathlib. The replay itself uses the installed objects.
+
+~~~sh
+cd lean
+lake update
+lake exe cache get
+lake env python -B ../tools/verify.py -j 3
+~~~
+
+For a conventional build, run `lake build` in the same folder. The verifier also checks axiom reports and makes a new object directory under `build/` on each run. It never needs the previous project's object files.
+
+### Windows checkout on D
+
+The convenience launcher uses an existing `D:\DPFLeanEnv\toolchain\bin\lean.exe` and a built `D:\DPFLeanEnv\mathlib`. It sets process-local paths for temporary files, caches and user data under this checkout, then restores them. It performs no installation. Run it in PowerShell from this directory.
+
+~~~powershell
+.\tools\replay-d.ps1 -Workers 3
+~~~
+
+## Evidence
+
+* [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion and finite hybrids.
+* [Lean replay](reports/lean.txt) records strict compilation and the reported axiom dependencies.
+* [Paper build](reports/paper.txt) records the PDF check.
+* [SHA-256 manifest](reports/SHA256SUMS) covers sources, the PDF, the scripts and the other reports. Paths are relative to the repository root.
+
+The logs come from a local replay with a prepared Lean/mathlib installation. The repository does not include third-party libraries or build products other than the paper PDF and verification reports.
+
+## Attribution
+
+Humans set the research direction. AI developed the original ideas, did the calculations, wrote and ran the experiments, wrote the manuscript, and produced and checked the Lean proofs. Earlier results are attributed in the manuscript. The experimental implementations are for checking identities and small finite examples only.

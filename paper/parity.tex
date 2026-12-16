@@ -1,0 +1,158 @@
+\section{Consistent assignments by parity}\label{sec:parity}
+Let $X$ be a finite set of positions and $I$ a finite set of groups.
+Group $i$ is eligible at the positions in $H_i\subseteq X$. The sets
+$H_i$ may overlap arbitrarily. For $S\subseteq I$ let
+$H(S)=\bigcup_{i\in S}H_i$. An assignment is a tuple
+$U=(U_i)_{i\in I}$ with $U_i\subseteq H_i$. Its restriction $U|_R$
+sets entries outside $R$ to $\varnothing$. Write
+$U(S)=\bigcup_{i\in S}U_i$ and order assignments by coordinatewise
+inclusion. The zero assignment has every entry empty.
+
+\begin{lemma}[Consistent parity weights]\label{lem:weights}
+For each $S\subseteq I$ there are weights $\mu_S(U)\in\F$ on assignments
+such that the following hold simultaneously.
+\begin{enumerate}[label=(\roman*)]
+\item $\mu_\varnothing$ is one at the zero assignment and zero elsewhere.
+\item If $\mu_S(U)=1$, then $U=U|_S$, the sets $U_i$ are pairwise disjoint,
+and $|H(S)\setminus U(S)|\le\max\{|S|-1,0\}$.
+\item For all $R\subseteq S$ and assignments $V$,
+\begin{equation}\label{eq:project}
+   \sum_{U:\ U|_R=V}\mu_S(U)=\mu_R(V).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Why parity matters.}
+Take one position eligible for two groups. With both active, the two
+strict wins and the tie each receive weight one. After deleting the second
+group, the second win and the tie both become the empty assignment and
+cancel. The first win survives. A probability distribution supported on
+disjoint assignments could not give both groups this singleton marginal.
+The example also explains why the proof must count lower-dimensional
+cells.
+
+\subsection{Scores and ties}
+Number the pairs $(i,p)\in I\times X$ by distinct nonnegative integers
+$e(i,p)$ below $|I||X|$. Set $A=|I|+3$ and $b_{ip}=A^{e(i,p)}$.
+For a rational vector $r\in\Q^I$, group $i$ has score $r_i+b_{ip}$ at $p$.
+Define the tuple $W_S(r)$ by giving $p$ to $i$ exactly when
+$i\in S$, $p\in H_i$ and
+\begin{equation}\label{eq:race}
+    r_i+b_{ip}>r_j+b_{jp}
+    \quad\text{for all }j\in S\setminus\{i\}\text{ with }p\in H_j .
+\end{equation}
+A tie for the highest score leaves the position unassigned.
+
+\begin{lemma}[Tied positions]\label{lem:ties}
+At most $|S|-1$ positions have two equal scores among distinct members
+of a nonempty $S$, even if eligibility is ignored.
+\end{lemma}
+\begin{proof}
+Select one tied pair per such position and draw an edge between its
+members, labeled by the position. If there is an edge, take the largest
+rank $e$ of any endpoint with its edge label. This rank occurs once, since
+labels are distinct. Put $L=A^{e-1}$, where $e\ge1$ because the two
+endpoints have different ranks. The selected edge has endpoints with
+$r$-values differing by at least $(A-1)L$. Every other edge has endpoints
+at distance at most $L$.
+
+Starting at the smaller of the first two values, consider $|S|+1$
+successive intervals of width $L$, open on the left and closed on the
+right. Some interval contains no $r_i$ with $i\in S$. Cut the vertices at
+the left end of this interval. Both parts are nonempty, and only the
+selected edge crosses. Induction on the number of vertices bounds the
+total by $(|S_1|-1)+(|S_2|-1)+1=|S|-1$ for the two parts $S_1,S_2$.
+The edgeless case is immediate.
+\end{proof}
+
+\subsection{Odd intersections with comparison cells}
+A finite list of rational affine forms on $\Q^I$ cuts the space into
+\emph{cells}. Each cell is the nonempty set of points with a specified
+sign, negative, zero or positive, for every form. The cells include all
+dimensions. A strict system is a finite conjunction of strict affine
+inequalities, possibly empty or inconsistent.
+
+\begin{lemma}[Cell parity]\label{lem:cells}
+If the truth of a strict system $P$ is constant on each cell, the number
+of cells satisfying $P$ is odd exactly when $P$ has a rational solution.
+\end{lemma}
+\begin{proof}
+Intersect the solution set with the cells after inserting each form in
+turn. Initially there is a single nonempty piece if the system is
+feasible, and none otherwise. Each nonempty piece is described by affine
+equalities and strict inequalities. On inserting a form, it splits into
+one or three nonempty pieces. Indeed, if both signs occur, the segment
+between the two rational witnesses meets zero at a rational point. If
+zero and a nonzero value occur, extend the segment slightly beyond the
+zero endpoint. Equalities persist and all finitely many strict inequalities
+remain strict for a sufficiently small positive rational extension. This
+gives the opposite sign. Thus the parity never changes. At the end,
+constancy identifies the nonempty intersections with the desired cells.
+\end{proof}
+
+Take as forms all differences of two scores at the same position, for the
+entire set $I$, and choose one representative from every cell. Denote
+the resulting list by $\cL$. Use this same list for every active set.
+Define
+\[
+     \mu_S(U)=\sum_{r\in\cL}\Ind{W_S(r)=U}\quad\text{in }\F.
+\]
+The empty system in \cref{lem:cells} shows $|\cL|$ is odd.
+\Cref{lem:ties} bounds the omissions for every tuple that occurs.
+It remains to establish \eqref{eq:project}.
+
+\subsection{Proving consistency by prescribing winners}
+\begin{proof}[Proof of \cref{lem:weights}]
+The preceding observations prove (i) and (ii). Fix $R\subseteq S$.
+For each assignment $V$, examine the event
+$V\subseteq W_S(r)|_R$, with inclusion understood coordinatewise.
+If $V$ prescribes a win outside $R$, the event is impossible. Otherwise
+it is precisely the conjunction of the strict comparisons
+\eqref{eq:race} for all prescribed wins. It is constant on each cell.
+Moreover,
+\begin{equation}\label{eq:feasible}
+   \exists r:\ V\subseteq W_S(r)|_R
+   \quad\Longleftrightarrow\quad
+   \exists r:\ V\subseteq W_R(r).
+\end{equation}
+The forward implication deletes competitors. For the reverse implication
+keep the scores of the groups in $R$ and set all other $r_j$ to the same
+sufficiently negative rational. This is possible because there are only
+finitely many prescribed comparisons.
+
+By \cref{lem:cells}, \eqref{eq:feasible} equates the two binary sums of
+weights over all outcomes containing $V$. These sums determine the weight
+of each exact outcome. In decreasing order of inclusion, subtract the
+already known weights of all strict supersets. Consequently the two
+histograms, one for $W_S|_R$ and one for $W_R$, agree at every $V$.
+The first histogram is the left side of \eqref{eq:project}.
+\end{proof}
+
+\paragraph{Computing the weights.}
+One can avoid listing cells altogether. Write $M_S(V)$ for the bit
+indicating that the strict system prescribing $V$ in $S$ is feasible.
+Assignments are subsets of the incidence set
+$\{(i,p):p\in H_i\}$. Thus
+\begin{equation}\label{eq:invert}
+ M_S(V)=\sum_{U\supseteq V}\mu_S(U),\qquad
+ \mu_S(U)=\sum_{V\supseteq U} M_S(V).
+\end{equation}
+Indeed, composing the two sums counts each interval from $U$ to $U'$
+with multiplicity $2^{|U'\setminus U|}$, where the difference counts
+incidences. Only $U'=U$ survives modulo two.
+
+For completeness, feasibility uses ordinary difference constraints.
+A demanded comparison is $r_j-r_i<c$ for an integer $c$.
+With $s=|I|\ge1$, use an edge $i\to j$ of integer length $(s+1)c-1$.
+A feasible strict system forces the sum of the original $c$'s on each
+simple directed cycle to be a positive integer. Hence its transformed
+length is positive. Conversely, in the absence of negative cycles, shortest
+distances from a new source with zero-length arcs, divided by $s+1$,
+satisfy all strict inequalities. Contradictory eligibility conditions
+are rejected separately. The offsets use $O(s|X|\log(s+3))$ bits.
+With $h=\sum_i|H_i|$, a table of $2^{s+h}$ bits suffices for all
+$M_S$. For each $S$, the upper subset transform in \eqref{eq:invert}
+can be executed by sweeping one incidence at a time, adding the entry
+with that incidence present to the matching entry with it absent.
+This gives a deterministic construction in
+$2^{s+h}\poly(s,|X|)$ bit operations.

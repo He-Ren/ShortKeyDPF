@@ -1,0 +1,184 @@
+\section[Sharing queries on edges]{Algorithm 1. Sharing queries on directed edges}\label{sec:edges}
+This section proves \cref{thm:edge}. The compiler needs the linear
+reconstruction of \cref{def:pir} and a two-party DPF with vector payload.
+It first writes a point function as a sum indexed by PIR servers. It then
+shares the summands in a way that tolerates the exposure of both endpoints
+of many two-party instances.
+
+\subsection{A two-party tree and its one-sided test}\label{sub:tree}
+We give the details of the tree of Boyle, Gilboa and
+Ishai~\cite[Theorem 3.3]{BGI2} to fix the security accounting.
+For a $q$-bit address and a $B$-bit payload $v$, write the generator output
+as
+\[
+        G(s)=((s_0,t_0),(s_1,t_1),H(s)).
+\]
+Here $s$ and $s_0,s_1$ have $\kappa$ bits, $t_0,t_1$ are bits, and $H(s)$
+has $B$ bits. The first two blocks are the branching output. A state is a
+seed and a control bit. The dealer starts from independent uniform roots
+with controls $0,1$. Each endpoint gets its own root, and both receive
+the same sequence of correction words.
+
+At an address bit $a$, expand both current seeds. Let
+$(s^e_j,t^e_j)$ be child $j$ of side $e\in\{0,1\}$. With $\bar a=1-a$
+send the correction
+\[
+    \Delta=s^0_{\bar a}+s^1_{\bar a},\qquad
+    f_j=t^0_j+t^1_j+\Ind{j=a}\quad(j=0,1).
+\]
+A parent with control $t$ follows branch $j$ by replacing its raw child
+$(s_j,t_j)$ with $(s_j+t\Delta,t_j+t f_j)$. The dealer follows $a$
+and continues with the updated pair. At the leaves, with final seeds
+$s^0,s^1$, send $w=v+H(s^0)+H(s^1)$. To evaluate, an endpoint follows the
+bits of its input and returns $H(s)+tw$ from the final state $(s,t)$.
+The endpoint role is public. Its key is the root followed by the $q$
+corrections and $w$, for a total of $\kappa+q(\kappa+2)+B$ bits.
+
+\begin{lemma}[Endpoint simulation]\label{lem:tree}
+The two outputs sum to $v$ at the hidden address and to zero everywhere
+else. For either endpoint, replacing its key by an independent uniform
+string of the same format costs at most $(q+1)\delta$ in distinguishing
+advantage, for the averaged test described below.
+\end{lemma}
+\begin{proof}
+The controls differ on the hidden path. The first step off it makes the
+states identical, after which equal states stay equal. The terminal
+correction therefore gives the claimed sum, for every choice of roots.
+
+Fix the visible state on the hidden path. At a step where the other seed
+is fresh uniform, replace the hidden branching output by a uniform block.
+For the fixed visible expansion there is a bijection between this block
+and $(\Delta,f_0,f_1,s')$, where $s'$ is the corrected hidden seed on
+the retained branch. In fact $\Delta$ recovers the hidden losing seed,
+the two $f_j$ recover the hidden controls, and removing the gated
+correction from $s'$ recovers the remaining raw seed. The hidden parent
+control is the complement of the visible one. Thus the corrections are
+uniform and the next hidden seed is uniform independently of them.
+This argument works with either endpoint visible.
+
+Replace the levels from root to leaf, ending with the hidden value of
+$H$. At that last transition the correction $w$ becomes uniform.
+For a single test choose one of the $q+1$ transitions uniformly, sample
+the visible root and preceding uniform corrections, insert the appropriate
+part of the challenge output at this transition, and generate the suffix
+honestly. At an internal transition the challenge supplies both hidden
+children, so no hidden parent seed is needed. At the last transition
+it supplies just the hidden mask. The signed probability gap of this
+test, multiplied by $q+1$, telescopes to the original real-to-uniform
+gap. Auxiliary data, including the chosen address and payload, may be
+sampled before this independent tree experiment.
+\end{proof}
+
+\begin{corollary}[Stretch from two children]\label{cor:stretch}
+Let $R=\lceil B/(\kappa+2)\rceil$. One can use only an expansion from
+$\kappa$ to $2\kappa+2$ bits in Algorithm~1. If $\eta$ bounds the
+base-generator tests below, the serialized advantage is at most
+$4(m-1)(q+1)(R+1)\eta$.
+\end{corollary}
+\begin{proof}
+At each of $R$ expansions retain the left child seed and emit the two
+control bits followed by the right seed. Keep the first $B$ emitted bits
+as the mask. Use one final full expansion of the retained seed for
+branching. A uniform expansion gives independent uniform emitted bits
+and continuation seed. For any long-output test, choose one of the
+$R+1$ calls uniformly. Simulate earlier chunks as uniform bits, insert
+the base challenge at the chosen call, then use real expansions for the
+remaining suffix. The signed long-output gap is $R+1$ times the signed
+gap of this test by telescoping. Truncation preserves uniformity. Apply
+this calculation to each test in \eqref{eq:edge}.
+\end{proof}
+
+\paragraph{Bit leaves.}
+A useful variant uses only the branching output and takes $H(s)$ to be
+the low bit of $s$ for $\kappa\ge1$. After the $q$ internal transitions
+the fresh hidden seed has a uniform low bit. This removes the last
+transition, yielding a real-to-uniform loss $q\delta$ and a two-message
+loss $2q\delta$. Algorithm~2 uses this variant.
+
+\subsection{From a linear decoder to local keys}
+For $x\in\bits n$, let $e_x$ denote the database whose only one occurs at
+$x$. Define the public vector $W_i(x,u)=\Ans_i(e_x,u)$.
+Running the PIR client at $a$ gives queries $Q_i$ and coefficient vectors
+$c_i$. With $v_i=\beta c_i$, correctness on $e_x$ says
+\begin{equation}\label{eq:row}
+             \sum_i \ip{v_i}{W_i(x,Q_i)}=\beta\Ind{x=a}.
+\end{equation}
+Sending the coefficients themselves can leak the target. Even sharing
+each $(Q_i,v_i)$ on a single edge would let a coalition containing both
+endpoints reconstruct its entire contribution.
+
+\paragraph{Generation.}
+Fix one public index $p_i\ne i$ for each $i$. Sample independent uniform
+$B$-bit pads $M_{ij}$ for $i\ne j$. Define
+\begin{equation}\label{eq:shares}
+    r_{ij}=M_{ij}+\Ind{j=p_i}
+          \left(v_i+\sum_{\ell\ne i}M_{i\ell}\right)
+          \qquad(j\ne i).
+\end{equation}
+The row sum is $v_i$. On every ordered edge $(i,j)$ with $i\ne j$,
+independently generate the two keys of \cref{sub:tree} for the point
+$(Q_i,r_{ij})$. Give the left key to $i$ and the right key to $j$.
+In fixed neighbor order, party $i$ receives the outgoing left key and
+the incoming right key for each neighbor. All instances are generated in
+one dealer call.
+
+\paragraph{Evaluation.}
+Suppose a party has an endpoint key $K$ on an edge with source $i$, and
+write $E(K,u)$ for that endpoint's $B$-bit output. The party computes
+\begin{equation}\label{eq:fold}
+             \sum_{u\in\bits q} \ip{E(K,u)}{W_i(x,u)}
+\end{equation}
+for this key. It adds the resulting bits over its incident edges.
+The edge source determines the vector $W_i$ even for the incoming endpoint.
+
+\begin{proof}[Proof of \cref{thm:edge}]
+Adding the two copies of \eqref{eq:fold} for an edge leaves only
+$\ip{r_{ij}}{W_i(x,Q_i)}$. Summing first over destinations and then over
+sources gives \eqref{eq:row}. Each party receives $2(m-1)$ endpoint
+keys, proving the exact bit count. If $2^n\le\kappa^k$, then
+$B\le C\kappa$ by \eqref{eq:short}. Use $\kappa+2\le3\kappa$ and
+$n\ge1$ to obtain the last bound of the theorem.
+
+For privacy, fix one missing party $h$ and first expose every other party.
+There are exactly $2(m-1)$ directed edges touching $h$. Replace each
+visible endpoint of these edges by a fresh uniform key in a fixed order.
+At one step the test internally samples the adversary's tape, client tape,
+pads, the other trees, and the uniform keys already substituted. It
+uses \cref{lem:tree} for the selected endpoint and submits the joint
+serialized view to the adversary. The hidden mate of that endpoint never
+has to be simulated. Correlations among edge messages are preserved,
+since the test knows the client tape and pad matrix. The roots of the
+selected tree are fresh even conditional on those data.
+
+We show that the resulting games for the two chosen secrets are identical.
+Couple the PIR tapes by the permutation for $h$, so $Q_i=Q_i'$ for all
+$i\ne h$. Conditional on the two tapes translate one pad in each such row,
+\[
+                M'_{ih}=M_{ih}+v_i+v'_i .
+\]
+This bijection preserves the uniform pad distribution. In
+\eqref{eq:shares} every $r_{ij}$ with $i,j\ne h$ stays fixed, including
+the pivot entry when the pivot lies inside the coalition. Thus the
+fully visible edges agree with the same tree coins. The substituted keys
+also agree under shared uniform coins. This proves equality of the
+entire ideal views. Paying for the replacements in both worlds gives
+$2\cdot2(m-1)(q+1)\delta$. Any smaller coalition is a projection.
+\end{proof}
+
+\paragraph{Three parties.}
+If party $2$ is absent, the coalition knows both endpoint keys on edges
+$(0,1)$ and $(1,0)$. The two pads translated above are $M_{02}$ and
+$M_{12}$. They make the internal payloads agree in the coupling, while
+the four visible endpoints on edges touching party $2$ have already been
+replaced. The dealer did not need to predict which party would be absent.
+
+\paragraph{Work.}
+Beyond the client computation and pad generation, the dealer generates
+$m(m-1)$ trees, each with two paths of $q$ expansions and two leaf masks.
+A direct local evaluation computes \eqref{eq:fold} for each of
+$2(m-1)$ keys. It uses $2^q$ endpoint evaluations per key and an equal
+number of public response vectors. For fixed $m,k$, $2^q\le N^C$.
+Together with the implementation in \cref{sec:retrieval}, this gives
+polynomial work in $N,\kappa$ for a generator with polynomial work in
+its input and output lengths. A small value of $B$ does not make the
+enumeration practical.

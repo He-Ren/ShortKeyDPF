@@ -1,0 +1,156 @@
+\section{Verification and experiments}\label{sec:verification}
+\subsection{Machine-checked statements}
+The artifact uses Lean 4.19.0 and mathlib at the matching release.
+The proof is organized around the quantifiers in \eqref{eq:short}.
+Constants are chosen before the address length. The witness used by the
+main existence theorem is built from the coverage proof and the finite
+difference-constraint computation. There is no external PIR oracle or
+assumed family of designs in this theorem.
+
+\paragraph{What a test sees.}
+For Algorithm~1 the decoder reads a sequence of fixed-width blocks in
+public neighbor order. The formal view includes both halves of each
+internal edge and just the appropriate endpoint on a crossing edge.
+For Algorithm~2 the test reads a list of packets in the order of the
+corrupted roles. The initial field point is not supplied separately.
+In both cases the proof relates the encoded packets to the mathematical
+view used by the reduction.
+
+\paragraph{Checking the computation counts.}
+A tree program in \code{EdgeWork} records one call for each long-generator
+expansion. Running it gives the same result as evaluating a parsed packet.
+The dealer makes $2m(m-1)(q+1)$ calls. One party makes
+$2(m-1)2^q(q+1)$ calls when evaluating every path separately.
+These counts exclude the PIR client and the vectors $W_i$.
+For Algorithm~2, \code{RootWork} records $2(n+d\kappa)$ raw generator
+calls and a full grid of $2^{s+t}$ input--field pairs for exhaustive
+collision search. Its cached evaluation proves equality with the
+recursive output. With the initial table $w_0$ given, a full sweep for
+the last party uses $d\,2^{2\kappa}$ inner-product summands. Stopping at
+an earlier party cannot increase this count.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mathematical step & Lean declarations \\
+\midrule
+\Cref{lem:weights,lem:ties,lem:cells} and \eqref{eq:invert}
+ & \code{Cells.witness}, \code{ShiftPIR.offsets},
+ \code{Cells.sample}, \code{Cells.direct\_eq} \\
+Strict constraints and weights & \code{Cells.BF.correct}, \code{Cells.BF.witness} \\
+\Cref{lem:shift,lem:pair} & \code{ShiftPIR.shift\_identity}, \code{Cells.direct\_pir},
+ \code{ShiftPIR.pir\_private} \\
+\Cref{lem:cover,lem:split} & \code{LiftPIR.cover\_exists}, \code{LiftPIR.answer\_budget},
+ \code{LiftPIR.Scheme.splitServer} \\
+\Cref{thm:pir}, including padding and counting &
+ \code{Paper.short}, \code{Paper.short\_at}, \code{LiftPIR.AvailableAt.lower} \\
+\Cref{lem:tree,cor:stretch} & \code{VectorTree.correct}, \code{VectorSecurity.single\_key},
+ \code{EdgeStretch.privacy} \\
+\Cref{thm:edge} on bit strings &
+ \code{EdgeResult.full}, \code{EdgeWire.parse\_send}, \code{EdgeDirect.security} \\
+\Cref{lem:roots,lem:repair,lem:links} &
+ \code{NestedDPF.correct}, \code{CW.bad\_scaled}, \code{CW.repair\_good},
+ \code{CoinsProof.joint\_bound} \\
+\Cref{thm:rec} on bit strings &
+ \code{Verified.exists\_scheme}, \code{Budget.key\_bound},
+ \code{RootPaper.wire\_advantage} \\
+\Cref{cor:pir} for both schemes &
+ \code{EdgeResult.full}, \code{EdgeResult.pir\_privacy},
+ \code{RootPaper.pir\_correct\_wire}, \code{Verified.pir\_bits},
+ \code{RootPaper.pir\_advantage} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The security statements quantify over finite tests. They account for
+the probability of repair, both choices of endpoint and the full joint
+view. In the recursive construction a nonempty list of challenges
+represents a uniform adversary tape, with repetitions retaining their
+multiplicity. The PRG hypotheses bound the gaps of the tests
+constructed by the reductions. In particular the
+reduction is meaningful for computationally bounded observers.
+
+\paragraph{Boundary of the formalization.}
+The kernel checks finite mathematical statements. The claims about
+polynomial time follow from the algorithms and counts in the text,
+under the usual implementation of finite arrays, binary integers and
+field arithmetic. The proof uses finite bijections for some encodings.
+In the time analysis we use direct indexing and a public field basis. We do not formalize a machine model for probabilistic
+polynomial time, assume the security of a particular hash function, or
+verify that Python executes the Lean definitions. The artifact reports
+the dependencies of named theorems on Lean's axioms.
+
+\subsection{Finite checks}
+Two independent computations of the parity table use rational comparison
+cells and integral difference constraints, respectively. The second
+takes an upper subset transform. The following counts range over every
+active subset of each example. An event is a choice of prescribed wins
+on active incidences. A projection check compares two entire parity
+histograms.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Groups & Positions & Events & Cells & Cells with top ties & Projections\\
+\midrule
+1&2&3&2&0&3\\
+2&4&45&8&2&9\\
+3&6&4,913&94&50&27\\
+4&4&1,125&646&315&81\\
+5&10&1,419,857&4,312&3,735&243\\
+\midrule
+\multicolumn{2}{@{}l}{Total}&1,425,943&5,062&4,102&363\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The counts refer to the restricted comparisons needed by each active set.
+All upper-event bits and all exact weights agreed. Twenty-eight cells
+contained a top tie of at least three competitors. Merely forbidding
+two demands at the same position would be insufficient. Negative cycles
+ruled out 28,695 further demand patterns.
+
+\paragraph{Retrieval and directed edges.}
+Two compact examples have $(n,q_0,B)=(6,48,22)$ and $(10,80,176)$.
+A separate three-server test splits a protocol of lengths $(6,4)$
+using one of lengths $(12,22)$. It enumerates the four possible targets
+and $2^{18}$ pairs of query tapes per target. In all 1,048,576 cases it
+checks reconstruction on every unit database and compares the three
+joint two-server query histograms across targets. For the same setting
+the test of the vector compiler evaluates both payloads at all four
+addresses for each target, checking 32 bits. The small implementation
+can omit padding on the retained server.
+
+A separate byte-level test keeps the padding, uses the stretch in
+\cref{cor:stretch} and fixes $\kappa=128$, $q=12$ and $B=88$. With
+one deterministic tape per address--payload pair, it generates each
+party's 888-byte packet and decodes that packet independently. The test
+checks all 196,608 combinations of an edge, an evaluation query and
+a secret. For $\beta=1$ it retrieves each of the four indices from all
+16 possible databases. Every transcript has $3\cdot 7{,}104+3=21{,}315$
+bits. On a database this small, sending all four bits would plainly
+be cheaper. The example tests the format and the decoder.
+
+\paragraph{Root recursion.}
+The tree tests check 9,344 uniform-branch cases and 64 exact rational
+hybrid identities. A fingerprint example enumerates 4,096 field elements
+for 64 distinct words. Its worst collision count for a fixed word is 58
+against a union bound of 630. Small tests with three through five
+parties exercise repair on deliberately selected bad points. The combined
+end-to-end tests check 245,760 output bits, including a separate case
+with 66 raw correction bits encoded by two 32-bit field elements.
+Small seeds and SHAKE-based expansions are used solely to exercise
+identities. These observations provide no empirical estimate of PRG
+advantage.
+
+\subsection{Open questions}
+The size of the constant multiplying $\log N$ is the main obstacle to
+using Algorithm~1. Can one realize the same answer exponent with a
+constant polynomial in its reciprocal? Can the sum in \eqref{eq:fold}
+be evaluated without iterating over the query alphabet? For Algorithm~2,
+efficient recovery of the common word would remove one cost, but the
+sums over all possible seeds would remain. A method that addresses
+both costs could turn the additive length bound into an efficient
+construction.

@@ -1,0 +1,213 @@
+\section{Introduction}
+A client wants one bit of a replicated database. Each server can read the
+entire database, and all but one can pool their queries. How short can the
+queries be if each server may return a small power of the database length?
+The distinction between query length and total communication matters when
+another algorithm uses a query as an address. For example, enumerating
+$q$-bit queries takes $2^q$ steps. A logarithmic query keeps this operation
+polynomial in the database length. A bound of $\log^2 N$ bits already
+permits a superpolynomial enumeration.
+
+Our starting point is a problem about deleting competitors. At each position
+some of the competitors are eligible. The highest score wins, with the
+position left unassigned in a tie. Deleting a competitor changes the
+outcome, sometimes at many positions. We show how to assign binary
+weights to outcomes so that deleting any set of competitors has exactly
+the same effect on the weighted counts as rerunning the competition
+without them. The nonzero weights lose few positions. We apply this fact to
+the polynomial approach to PIR of Ragavan~\cite{Ragavan}. The resulting
+query alphabet has polynomial size even for an arbitrarily small fixed
+answer exponent.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+Protocol & Query bits per server & Reply bits & Privacy \\
+\midrule
+Linear PIR & $O(\log N)$ & $O(N^\varepsilon)$ & Perfect\\
+Via Algorithm 1 & $O(\kappa\log N+N^\varepsilon)$ & $1$ & PRG\\
+Via Algorithm 2 & $O(\kappa+\log N)$ & $1$ & PRG\\
+\bottomrule
+\end{tabularx}
+\parbox{\linewidth}{\footnotesize\raggedright
+All rows protect against all but one server. Constants may depend on the
+number of servers and the fixed positive exponent $\varepsilon$.
+The last row allows exponential work.}
+\end{center}
+\subsection{Results and models}
+All logarithms are to base two. Write $\F$ for the binary field. Addition
+of bit strings denotes coordinatewise XOR. For the main construction
+$n\ge1$, $N=2^n$, and the database is a function $D:\bits n\to\F$.
+The $m\ge2$ parties have fixed, publicly known roles numbered from $0$ to
+$m-1$. We charge all transmitted bits, including a fresh copy of each common
+field sent to each party. We assume private delivery to each party and
+static, passive corruption. Full threshold means that every proper subset
+has privacy, including a coalition of size $m-1$.
+
+\begin{definition}[Linear PIR]\label{def:pir}
+On target $a$ and uniform private tape $\rho$ from a nonempty finite set,
+the client computes queries $Q_i\in\bits q$ and coefficients
+$c_i\in\F^B$ for each server $i$. A deterministic server returns
+$\Ans_i(D,Q_i)\in\F^B$, linear in $D$ for every fixed query.
+For all $D,a,\rho$, the client recovers
+$\sum_i\ip{c_i}{\Ans_i(D,Q_i)}=D(a)$, where the brackets denote the binary
+inner product. For each missing server $h$ and targets $a,a'$, we require a
+permutation of the tapes that preserves every query except possibly $Q_h$
+when passing from $a$ to $a'$. This implies perfect privacy by coupling.
+\end{definition}
+
+\begin{theorem}[Logarithmic upload]\label{thm:pir}
+For every $m\ge2$ and integer $k\ge1$ there is an integer $C=C(m,k)\ge1$
+such that for every $n\ge1$ a one-round PIR as in \cref{def:pir} exists with
+\begin{equation}\label{eq:short}
+ n\le q\le Cn,\qquad B^k\le C\,2^n .
+\end{equation}
+For arbitrary database length $N\ge2$, one may take $n=\lceil\log N\rceil$
+and $B^k\le 2CN$. Conversely, every scheme in \cref{def:pir} on $N$ bits
+satisfies $N\le m2^q B$.
+\end{theorem}
+
+For example, $k=4$ permits fourth-root answers even when two of three
+servers collude. For fixed $m$ and $k>1$ the counting bound forces
+$q\ge(1-1/k)\log N-O_{m,k}(1)$. Our query length has the right order in
+this regime. The constants will be very large. In particular, choosing
+$k$ as a growing function of $n$ does not give a uniform logarithmic bound.
+
+\begin{definition}[Sharing a point]\label{def:dpf}
+For a hidden address $a$ and bit $\beta$, a dealer runs $\Gen(a,\beta)$ once
+and privately delivers one key $K_i$ to each party. Party $i$ locally
+computes a bit $\Eval_i(K_i,x)$ at an arbitrary public address $x$. For
+every tape and every $x$ we require
+\[
+    \sum_i \Eval_i(K_i,x)=\beta\,\Ind{x=a}.
+\]
+The indicator is one if its condition holds and zero otherwise. A privacy
+test chooses two address--payload pairs and receives the keys held by its
+coalition for one pair. Its advantage is the absolute difference in acceptance
+probabilities. The test may keep its randomness and state. It receives no
+additional oracle for local evaluation.
+\end{definition}
+
+Our computational bounds are finite reductions. A pseudorandom generator
+(PRG) is a deterministic map on $\kappa$-bit seeds whose output on a uniform
+seed should be indistinguishable from a uniform string of the same output
+length. Write $\delta$ for an upper bound on
+\[
+  \left|\mathbb E_{s} T(G(s))-\mathbb E_{u}T(u)\right|
+\]
+for each of the indicated tests $T$, where $s,u$ are uniform on their
+respective alphabets. A test value in $[0,1]$ represents an acceptance
+probability over its internal randomness. Tests depend on the coalition
+and adversary. We use the usual PRG assumption only when their running
+time and the output length are polynomial in $\kappa$. Exact uniform choices from
+finite index sets can use rejection sampling. A polynomial cutoff adds
+a negligible sampling error in a strict running-time model.
+
+\begin{theorem}[Algorithm 1, sharing PIR queries]\label{thm:edge}
+Given the PIR of \cref{thm:pir}, a generator with $\kappa$-bit seeds and
+$2\kappa+2+B$ output bits gives a full-threshold DPF with perfect
+reconstruction. Its per-party length and privacy bound are
+\begin{equation}\label{eq:edge}
+ L_1=2(m-1)\bigl(\kappa+q(\kappa+2)+B\bigr),\qquad
+ \Adv_1\le 4(m-1)(q+1)\delta .
+\end{equation}
+Here $\delta$ bounds the one-sided tests of \cref{sec:edges}.
+If $2^n\le\kappa^k$ and $\kappa\ge1$, then
+$L_1\le2(m-1)(1+4C)\kappa n$.
+\end{theorem}
+
+For any fixed $\varepsilon>0$, taking $k\ge1/\varepsilon$ gives
+$L_1=O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$.
+For each fixed polynomial cap $N\le\kappa^c$, choose an integer $k\ge c$
+with $k\ge1$. The public construction and the local procedures described
+below then run in polynomial time in $\kappa$. The degree of this polynomial
+depends on the cap. We prove the required stretch reduction explicitly in
+\cref{cor:stretch}. The reduction in \eqref{eq:edge}
+charges advantage for the resulting long generator.
+
+\begin{theorem}[Algorithm 2, sharing roots]\label{thm:rec}
+Put $d=m-2$, and let $\kappa\ge1$. Define
+\[
+ T=(n+d\kappa)(\kappa+2)+d+1,\quad
+ s=n+1+2(d+1)\kappa,\quad
+ t=s+\kappa+\lceil\log(T+1)\rceil .
+\]
+There is a perfectly reconstructing point sharing using a
+$\kappa$-to-$(2\kappa+2)$-bit generator. With any fixed missing party $h$,
+its key length and advantage satisfy
+\begin{align}
+ L_2&=\kappa+2t\le 5(n+1+m\kappa),\label{eq:root}\\
+ \Adv_2&\le(2n+4\min(d,h)\kappa)\delta+2^{1-\kappa}.\label{eq:advroot}
+\end{align}
+The tests are specified in \cref{sec:recursion}. This is a communication
+bound with potentially exponential generation and evaluation.
+\end{theorem}
+
+\begin{corollary}[One-bit answers]\label{cor:pir}
+For either construction $j\in\{1,2\}$, a one-round computational PIR
+uses $m(L_j+1)$ bits in total, with the corresponding privacy bound on
+the queries.
+\end{corollary}
+\begin{proof}
+The client uses $\beta=1$ and sends key $K_i$ as query $i$. Server $i$
+returns $\sum_xD(x)\Eval_i(K_i,x)$. Interchanging two finite sums in the
+XOR of the answers gives $D(a)$. A query test is a key test with both
+payloads fixed to one. The accounting counts all $m$ keys and $m$ bits.
+\end{proof}
+
+\paragraph{Scope.}
+Algorithm~2 allows $n$ polynomial in $\kappa$ even when $2^n$ is much
+larger. Its proof needs efficient tests of the transmitted keys. It gives
+no security guarantee against arbitrary $\poly(N)$-time observers in
+that regime. An observer can of course evaluate any public algorithm within
+its own time budget. Giving free access to exponential computation would
+change this game. In particular, the theorem leaves open efficient
+full-threshold generation and evaluation with additive key length
+$O_m(\kappa+\log N)$.
+
+\subsection{Context and comparison}
+Chor, Goldreich, Kushilevitz and Sudan introduced multi-server
+PIR~\cite{CGKS}. Beimel and Ishai~\cite[Corollary 2]{BI} give logarithmic
+queries with answers of order $N^{u/m+\eta}$ for fixed collusion threshold
+$u<m$ and $\eta>0$. At $u=m-1$ this exponent approaches one as $m$ grows.
+Our exponent may be any fixed positive constant, chosen independently
+of that ratio. The comparison is at logarithmic upload.
+
+For total communication the picture is different. Ragavan~\cite{Ragavan}
+obtains $2^{O((\log\log N)^2)}$ bits for two servers. Zyskind~\cite{ZPIR}
+reports this asymptotic form for any fixed number of servers with full
+threshold. These bounds beat a fixed positive power of $N$ asymptotically.
+We adapt the shift identity and polynomial translation in
+\cite[Section 4]{Ragavan}. Our contribution to this approach is a design
+with few query labels obtained from weighted assignments to overlapping
+groups, together with a parameter choice that survives repeated server
+splitting. The upload lower bound in \cite[Theorem 11.9(3)]{Ragavan} for
+two-server linear reconstruction is
+$\Omega(\log^2 N/\log(2+B/\log N))$ in its stated small-answer range.
+In particular a single fixed constant in $q=O(\log N)$ cannot support
+$B=N^{o(1)}$ there.
+
+Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and
+Ishai developed function secret sharing~\cite{BGI} and a compact
+two-party tree~\cite{BGI2}. We use that tree with two choices of leaf
+function. The square-root grid for more parties and the dependence on the
+number of parties are central to the work of Goel, Wang and Wang~\cite{GWW}.
+Recent work also studies multiparty constructions under a range of
+assumptions~\cite{Shi}. For example, Zyskind~\cite{ZDPF} gives
+cube-root and fourth-root bounds in black-box group models under DDH and
+SXDH, respectively, for a constant number of parties. Cong, Orsini and
+Pohle~\cite{COP} obtain short keys from oblivious tensor evaluation under
+LWE with a distributed setup. These results address additional goals such
+as the cost of full-domain evaluation or generating keys without a dealer.
+Our two algorithms use a single dealer. Algorithm~1 trades a high degree
+of polynomial local work for shorter PRG-based keys. Algorithm~2 separates
+communication from local computation.
+
+\paragraph{Proof organization.}
+\Cref{sec:parity} constructs the weighted assignments.
+\Cref{sec:retrieval} turns them into a PIR and proves the parameter bounds.
+\Cref{sec:edges,sec:recursion} give the two DPF algorithms. The latter
+uses only the basic two-party tree from the former.
+\Cref{sec:verification} relates the mathematical statements to the Lean
+development and records the scope of the experiments.

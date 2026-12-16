@@ -1,0 +1,26 @@
+name = "shortkeys"
+version = "1.0.0"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "Proofs"
+roots = [
+  "Audit", "AuditExtended", "Bridge", "Budget", "Cells",
+  "Coins", "Compressed", "CompressedGame", "Edge", "EdgeChallenge",
+  "EdgeDirect", "EdgeFinal", "EdgeIdeal", "EdgePaper", "EdgePrivacy",
+  "EdgeResult", "EdgeRetrieve", "EdgeStretch", "EdgeVector", "EdgeWire",
+  "EdgeWork", "Final", "Fingerprint", "Focus", "Hybrid",
+  "Leaf", "Lift", "LiftBinomial", "LiftBounds", "LiftCover",
+  "LiftData", "LiftDomain", "LiftEdge", "LiftFamily", "LiftPoly",
+  "LiftShift", "Mean", "Mix", "Nested", "Normalize",
+  "Owners", "Parity", "PRG", "Recoin", "RootPaper",
+  "RootWork", "Security", "ShiftBellman", "ShiftCone", "ShiftDelta",
+  "ShiftMajority", "ShiftPIR", "ShiftSparse", "ShiftWitness", "Short",
+  "Single", "Split", "TieBound", "Totals", "Tree",
+  "VectorSecurity", "VectorTree"
+]

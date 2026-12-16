@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=15pt,headsep=7mm,footskip=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,enumitem,xcolor,fancyhdr}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{123752}
+\definecolor{accent}{HTML}{08645D}
+\usepackage[unicode,colorlinks,linkcolor=ink,citecolor=accent,urlcolor=accent,
+pdfauthor={Anonymous},pdftitle={Logarithmic Upload for Private Information Retrieval and Short Keys for Distributed Point Functions}]{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev]{cleveref}
+\setlength\parindent{1.28em}
+\setlength\parskip{0pt plus 0.5pt}
+\setlength{\emergencystretch}{1.4em}
+\setlist{leftmargin=1.65em,itemsep=2pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Logarithmic upload and short keys}}
+\fancyhead[R]{\small\color{ink}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.8em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .8ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus .5ex}{.7ex}
+\titlespacing*{\paragraph}{0pt}{1.5ex plus .4ex}{.7em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\bits}[1]{\{0,1\}^{#1}}
+\newcommand{\Ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\Adv}{\mathsf{Adv}}
+\newcommand{\Ans}{\mathsf{Ans}}
+\newcommand{\Gen}{\mathsf{Gen}}
+\newcommand{\Eval}{\mathsf{Eval}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Maj}{\mathsf{Maj}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\tagline}[1]{\par\noindent{\color{accent}\bfseries #1}\enspace}
+\DeclareMathOperator{\rank}{rank}
+\allowdisplaybreaks[1]
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{19}{23}\selectfont\bfseries\color{ink}
+Logarithmic Upload for\\[1pt]
+Private Information Retrieval and\\[1pt]
+Short Keys for Distributed Point Functions\par}
+\vspace{9pt}
+{\small Anonymous manuscript\quad$\cdot$\quad 17 December 2026}
+\end{center}
+\begin{abstract}
+A short query can be worth more than a short transcript. In a reduction from
+private information retrieval (PIR) to distributed point functions (DPFs),
+a server may have to enumerate every possible query. We construct, for
+every fixed number $m\ge2$ of servers and fixed $\varepsilon>0$, a one-round
+binary linear PIR with perfect privacy against $m-1$ servers, $O_{m,\varepsilon}(\log N)$
+query bits and $O_{m,\varepsilon}(N^\varepsilon)$ answer bits per server for an
+$N$-bit database. The key combinatorial step assigns positions to overlapping
+sets by strict score comparisons. Counting comparison cells modulo two gives
+consistent marginals, even though the winning sets themselves need not be
+consistent under deletion.
+
+We give two ways to share a point function using ordinary pseudorandom
+generators. A compiler on directed edges turns the PIR into a full-threshold
+DPF with $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ bits per key, where
+$\kappa$ is the seed length. For each fixed polynomial bound on $N$ in
+$\kappa$, it gives polynomial-time algorithms with $O(\kappa\log N)$-bit
+keys. A separate recursive construction achieves at most
+$5(\lceil\log_2 N\rceil+1+m\kappa)$ bits per key in a communication model
+allowing exponential local work. Both have perfect reconstruction and yield
+one-bit replies. We give finite security reductions and machine-checked
+proofs in Lean~4.
+\end{abstract}
+\input{introduction}
+\input{parity}
+\input{retrieval}
+\input{edges}
+\input{recursion}
+\input{verification}
+\clearpage
+\input{references}
+\section*{AI disclosure}
+Human contributors set the research direction. An AI system developed all
+original research ideas presented here, performed all calculations and
+experiments, wrote the manuscript and the experimental code, and produced
+and checked the Lean proofs. This attribution concerns the work contributed
+in this manuscript. The cited constructions and results are due to their
+respective authors.
+\end{document}

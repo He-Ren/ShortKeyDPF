@@ -1,0 +1,303 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+PASS Hybrid
+PASS Nested
+PASS Bridge
+PASS LiftBinomial
+PASS Lift
+PASS Fingerprint
+PASS Tree
+PASS ShiftPIR
+PASS LiftBounds
+PASS Budget
+PASS Compressed
+PASS CompressedGame
+PASS LiftShift
+PASS Mean
+PASS RootWork
+PASS Normalize
+PASS ShiftMajority
+PASS Coins
+PASS Edge
+PASS Leaf
+PASS Final
+PASS Recoin
+PASS LiftEdge
+PASS ShiftWitness
+PASS Split
+PASS EdgeIdeal
+PASS LiftCover
+PASS LiftData
+PASS Cells
+PASS EdgeChallenge
+PASS ShiftDelta
+PASS Owners
+PASS PRG
+PASS LiftFamily
+PASS ShiftSparse
+PASS Focus
+PASS LiftDomain
+PASS Mix
+PASS TieBound
+PASS Totals
+PASS Parity
+PASS Single
+PASS VectorTree
+PASS Security
+PASS ShiftCone
+PASS EdgePrivacy
+PASS VectorSecurity
+PASS RootPaper
+PASS ShiftBellman
+PASS EdgeVector
+PASS Audit
+PASS EdgeFinal
+PASS EdgePaper
+PASS EdgeWire
+PASS EdgeDirect
+PASS Short
+PASS EdgeRetrieve
+PASS LiftPoly
+PASS EdgeResult
+PASS EdgeStretch
+PASS EdgeWork
+PASS AuditExtended
+'NestedBridge.tape_length' depends on axioms: [propext]
+'NestedBridge.inner_full' depends on axioms: [propext]
+'NestedBridge.full_eq' depends on axioms: [propext]
+'NestedBridge.decode_encode' depends on axioms: [propext]
+'NestedBridge.decode_coalition' depends on axioms: [propext, Quot.sound]
+'NestedBridge.reconstruction' depends on axioms: [propext, Quot.sound]
+'NestedBridge.adapt_run' depends on axioms: [propext, Quot.sound]
+'NestedBridge.adapt_trials' depends on axioms: [propext, Quot.sound]
+'NestedBridge.pairs_length' depends on axioms: [propext]
+'NestedBridge.experiment_length' depends on axioms: [propext, Quot.sound]
+'NestedBridge.central_outer' does not depend on any axioms
+'NestedBridge.arm_inner' depends on axioms: [propext, Quot.sound]
+'NestedBridge.concrete_bound' depends on axioms: [propext, Quot.sound]
+'Budget.fieldBits_pos' depends on axioms: [propext, Quot.sound]
+'Budget.twice_clog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.log_pub_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.key_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.key_bound_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.round_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.rounded_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.rounded_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.field_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.key_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.input_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.packed_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.words_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.in_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.support_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.unpack_of_generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.recover_public' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.wire_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compressed.wire_faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.one_world' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.two_worlds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.repair_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.raw_experiment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.raw_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.raw_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompressedGame.compressed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.exact_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.exists_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.pir_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.roles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.pir_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.tapeVector_eq' depends on axioms: [propext, Quot.sound]
+'Verified.actualWord' depends on axioms: [propext, Quot.sound]
+'Verified.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.view_is_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.privacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Verified.privacy_adv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.coeff_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.poly_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.mem_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.bad_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.bad_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.good_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.repair_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CW.decode_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.focus_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.focus_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NestedHybrid.view_size' depends on axioms: [propext]
+'NestedHybrid.coalition_projection' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.front_gap' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.front_request' does not depend on any axioms
+'NestedHybrid.unlink_request' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.unlink_identity' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.tapes_length' depends on axioms: [propext]
+'NestedHybrid.trials_length' depends on axioms: [propext]
+'NestedHybrid.hybrid_identity' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.advantage_bound' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.projected_game' depends on axioms: [propext, Quot.sound]
+'NestedHybrid.coalition_bound' depends on axioms: [propext, Quot.sound]
+'TreePRG.leaf_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.avg_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.abs_avg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mean_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mean_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mean_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mean_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mean_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NestedDPF.dot_cons' does not depend on any axioms
+'NestedDPF.dot_xor' does not depend on any axioms
+'NestedDPF.dot_point' depends on axioms: [propext]
+'NestedDPF.dot_select' depends on axioms: [propext, Quot.sound]
+'NestedDPF.combine_cons' does not depend on any axioms
+'NestedDPF.combine_next' does not depend on any axioms
+'NestedDPF.tailWords_length' depends on axioms: [propext]
+'NestedDPF.tailEval_next' does not depend on any axioms
+'NestedDPF.tail_correct' depends on axioms: [propext, Quot.sound]
+'NestedDPF.tailKeys_length' depends on axioms: [propext]
+'NestedDPF.keys_length' depends on axioms: [propext]
+'NestedDPF.tailKeys_indices' depends on axioms: [propext, Quot.sound]
+'NestedDPF.keys_indices' depends on axioms: [propext, Quot.sound]
+'NestedDPF.eval_next' does not depend on any axioms
+'NestedDPF.correct' depends on axioms: [propext, Quot.sound]
+'NestedDPF.correct_m' depends on axioms: [propext, Quot.sound]
+'NestedDPF.correct_bits' depends on axioms: [propext, Quot.sound]
+'CompressedGame.normalize_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.single_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.reduction_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TreePRG.single_key_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.pairs_nodup' depends on axioms: [propext, Quot.sound]
+'CoinsProof.pairs_complete' depends on axioms: [propext, Quot.sound]
+'CoinsProof.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.joint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.choices_eq' depends on axioms: [propext, Quot.sound]
+'CoinsProof.joint_raw' depends on axioms: [propext, Quot.sound]
+'CoinsProof.security' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.mixed_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.scaled_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.central_count' depends on axioms: [propext, Quot.sound]
+'CoinsProof.arm_count' depends on axioms: [propext, Quot.sound]
+'TreePRG.restore_separate' depends on axioms: [propext, Quot.sound]
+'TreePRG.separate_restore' depends on axioms: [propext, Quot.sound]
+'TreePRG.generate_step' depends on axioms: [propext, Quot.sound]
+'TreePRG.correction_swap' depends on axioms: [propext, Quot.sound]
+'TreePRG.generate_swap' depends on axioms: [propext, Quot.sound]
+'CoinsProof.combine_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoinsProof.add_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NestedDPF.Tree.bits_length' depends on axioms: [propext]
+'NestedDPF.Tree.bits_inj' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.controls' depends on axioms: [propext]
+'NestedDPF.Tree.keep_active' depends on axioms: [propext]
+'NestedDPF.Tree.lose_equal' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.paths_correct' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.nested_correct' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.packStep_length' depends on axioms: [propext]
+'NestedDPF.Tree.packStep_inj' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.packLevels_length' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.pack_inj' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.generate_depth' depends on axioms: [propext]
+'NestedDPF.Tree.word_length' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.tail_length' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.packTail_inj' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.packPublic_inj' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.public_length' depends on axioms: [propext, Quot.sound]
+'NestedDPF.Tree.key_length' depends on axioms: [propext, Quot.sound]
+'Cells.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.hist_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.direct_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.direct_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.direct_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.direct_pir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.BF.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.BF.weight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cells.BF.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.majority_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.residual_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.shift_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.collect_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.witness_pir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.pir_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.query_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.answer_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.Sparse.unknowns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftPIR.Sparse.projection_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.cover_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.answer_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.Scheme.missing_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.Scheme.privacy_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.Scheme.answer_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.exponent_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.arbitrarily_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.Available.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.AvailableAt.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.designs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.short_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.edge_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VectorTree.correct' depends on axioms: [propext, Quot.sound]
+'VectorTree.wire' depends on axioms: [propext]
+'VectorSecurity.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VectorSecurity.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VectorSecurity.reduction_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VectorSecurity.single_key_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.split_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.boundary_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.split_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Edge.security' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWire.parse_send' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWire.view_observe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeDirect.range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeDirect.security' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeResult.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeResult.privacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeResult.pir_privacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeRetrieve.dpf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeRetrieve.pir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeRetrieve.key_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeRetrieve.communication' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.wire_roles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.decode_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.pir_correct_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.sample_size' depends on axioms: [propext, Quot.sound]
+'RootPaper.samples_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.count_identical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.wire_advantage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootPaper.pir_advantage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeStretch.enough' depends on axioms: [propext, Quot.sound]
+'EdgeStretch.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeStretch.exact_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeStretch.reduce_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeStretch.test_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeStretch.privacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.run_setup' depends on axioms: [propext, Quot.sound]
+'EdgeWork.serialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.dealer_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.local_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.dealer_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.local_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.raw_calls' depends on axioms: [propext, Quot.sound]
+'RootWork.input_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.repair_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.rejected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.repair_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.weight_rows' depends on axioms: [propext, Quot.sound]
+'RootWork.row_terms' depends on axioms: [propext, Quot.sound]
+'RootWork.weight_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootWork.full_sweep' depends on axioms: [propext, Quot.sound]
+'RootWork.weights_eval' depends on axioms: [propext, Quot.sound]
+PASS 62 modules, 238 axiom reports
+Axioms observed: Classical.choice, Quot.sound, propext

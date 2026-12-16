@@ -1,0 +1,9 @@
+PASS three pdfLaTeX runs, no unresolved references or overfull boxes
+Main file: paper/shortkeys.tex
+Compiler: pdfTeX 3.141592653-2.6-1.40.24 (TeX Live 2022)
+Pages:           17
+Page size:       595.276 x 841.89 pts (A4)
+File size:       445920 bytes
+PASS extracted text equals the visually inspected build
+PASS 11 references used and declared
+PASS PDF contains the AI disclosure

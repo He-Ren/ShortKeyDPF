@@ -1,0 +1,174 @@
+\section[Root recursion]{Algorithm 2. Sharing roots and compressing corrections}\label{sec:recursion}
+The previous algorithm shares short queries and enumerates their alphabet.
+We now share a tree seed instead. For each additional party this costs one
+more tree whose address has $\kappa$ bits, independent of the database
+length. The common correction string is long, but the number of strings
+that the dealer can produce is limited by its input and coins. We exploit
+this distinction without requiring the security reduction to invert a
+compressed string.
+
+\subsection{Sharing the remaining contribution}
+Use the bit-leaf tree of \cref{sub:tree}. Given a common word $C$, let
+$L_C(s,x)$ and $R_C(s,x)$ be its left and right evaluations on seed $s$
+and address $x$. Each role fixes the starting control. All address and
+seed strings have fixed-length binary representations. Put
+$d=m-2$ and $\cS=\bits\kappa$.
+
+\paragraph{Generation before compression.}
+Draw independent pairs $(\ell_j,r_j)\in\cS^2$ for $0\le j\le d$.
+Generate $C_0$ for $(a,\beta)$ using $(\ell_0,r_0)$. For
+$j=1,\ldots,d$, generate $C_j$ for the point $(r_{j-1},1)$ using
+$(\ell_j,r_j)$. All parties receive the common string
+$C=C_0\Vert\cdots\Vert C_d$. Parties $0,\ldots,d$ receive respectively
+$\ell_0,\ldots,\ell_d$. Party $d+1$ receives $r_d$. No other right root
+is transmitted. The root pairs and the fingerprint randomness below
+form a single tape for one invocation of $\Gen$.
+
+\paragraph{Local evaluation.}
+At address $x$, party $0$ returns $L_{C_0}(\ell_0,x)$.
+Define a function $w_0:\cS\to\F$ by $w_0(u)=R_{C_0}(u,x)$.
+Recursively, for $1\le j\le d$, set
+\begin{align}
+ y_j &= \sum_{u\in\cS}w_{j-1}(u)L_{C_j}(\ell_j,u),\label{eq:leftweight}\\
+ w_j(v)&=\sum_{u\in\cS}w_{j-1}(u)R_{C_j}(v,u).\label{eq:rightweight}
+\end{align}
+Party $j$ returns $y_j$, and the last party returns $w_d(r_d)$.
+The functions $w_j$ are defined using only common data and $x$.
+In particular a later party does not need the seed of an earlier party.
+
+\begin{lemma}[Root recursion]\label{lem:roots}
+For every tape and input, the XOR of all $d+2$ outputs is
+$\beta\Ind{x=a}$.
+\end{lemma}
+\begin{proof}
+For $j\ge1$ the two-party identity at the inner point gives
+\[
+ y_j+w_j(r_j)=\sum_{u\in\cS}w_{j-1}(u)\Ind{u=r_{j-1}}
+              =w_{j-1}(r_{j-1}).
+\]
+Eliminate the terms from $j=d$ down to $1$. The remaining expression is
+$L_{C_0}(\ell_0,x)+R_{C_0}(r_0,x)$. It has the required value by the
+outer identity. The same argument covers $d=0$.
+\end{proof}
+
+For three parties the two sums at level one select the missing right
+evaluation at $r_0$. In this instance parties $1$ and $2$ can each iterate
+over $\cS$ once. The cost of that loop is already exponential in the
+security parameter.
+
+\subsection{An exact code for the common word}
+The correction string has $n$ outer and $d\kappa$ inner branching
+corrections. Each takes $\kappa+2$ bits. Including the $d+1$ terminal bits
+gives $T$ as in \cref{thm:rec}. Let $\cC\subseteq\bits T$ be the set of
+\emph{distinct} strings produced over all targets, payloads and root
+pairs, with the generator fixed. The number of input bits is
+$s=n+1+2(d+1)\kappa$, so $|\cC|\le2^s$. In particular $\cC$ depends
+only on public parameters.
+
+Fix a representation of the field $K=\mathbb F_{2^t}$ by $t$-bit words,
+with $t=s+\kappa+\lceil\log(T+1)\rceil$. For $C\in\cC$ and $z\in K$, put
+\[
+  P_C(z)=\sum_{i=0}^{T-1} C[i] z^i,\qquad
+  \cB_C=\{z\in K:\exists C'\in\cC\setminus\{C\},\ P_{C'}(z)=P_C(z)\}.
+\]
+Here $C[i]$ denotes a bit of the concatenated string, with the bits read in
+a fixed order.
+
+\begin{lemma}[Repair]\label{lem:repair}
+For each $C\in\cC$, $|\cB_C|\le(|\cC|-1)(T-1)$ and
+$|\cB_C|/|K|\le2^{-\kappa}$. Given a uniform $z\in K$, keep $z$ if
+$z\notin\cB_C$, and otherwise use the first element of
+$K\setminus\cB_C$ in a fixed order. Call the resulting value $z'$.
+The pair $(z',P_C(z'))$ determines $C$ for every $z$.
+\end{lemma}
+\begin{proof}
+Two distinct strings have different coefficient lists over $K$.
+The nonzero difference polynomial has at most $T-1$ roots. Take the
+union bound over distinct alternatives to the actual string and use
+$2^t\ge 2^{s+\kappa}(T+1)$. Since $\kappa\ge1$ the complement of the
+bad set is nonempty. At a selected good point the matching string in
+$\cC$ is unique.
+\end{proof}
+
+\paragraph{Transmitted keys.}
+Replace the common string on every channel by the same pair
+$(z',P_C(z'))$. The party receives its seed and the pair, with its role
+determined by the channel. It enumerates $\cC$ to recover the matching
+string and then evaluates as before. On malformed inputs any fixed
+default can be used. An exhaustive decoder must identify distinct words,
+since repeated tapes producing the same word are harmless.
+The dealer can use exhaustive search for both the collision check and the
+fallback. Repair ensures exact correctness even on the rare bad draws.
+
+\paragraph{Length.}
+Each key has $\kappa+2t$ bits. To verify the constant in
+\eqref{eq:root}, let $u=n+1+d\kappa$. Then
+$T+1\le u(\kappa+3)$ and $\kappa+3\le2^{\kappa+1}$.
+The elementary bound $2\lceil\log u\rceil\le u+1$ for positive integers
+follows by checking the first three integers and then doubling the
+intervals between consecutive powers of two. Thus
+\[
+  2\lceil\log(T+1)\rceil\le n+d\kappa+2\kappa+4.
+\]
+Substitution gives $\kappa+2t\le3n+6+(5d+9)\kappa
+\le5(n+1+(d+2)\kappa)$. A short upper bound need not imply a saving
+over an uncompressed key for every small parameter.
+
+\subsection{Privacy with all common corrections exposed}
+\begin{lemma}[Breaking links]\label{lem:links}
+For a missing party $h$, the uncompressed view has distinguishing
+advantage at most $(2n+4\min(d,h)\kappa)\delta$.
+\end{lemma}
+\begin{proof}
+It suffices to hide role $h$ and give all other seeds and every correction
+word to the test. Put $p=\min(d,h)$. Call the use of $r_{j-1}$ as the
+target of tree $j$ a link, for $1\le j\le d$. In each challenge world
+replace the targets of trees $p,p-1,\ldots,1$ in this order by a fixed
+dummy seed, keeping the inner payload one.
+
+Consider the change at tree $j$. The reduction samples the true prefix,
+so it knows $r_{j-1}$ and the prefix's entire correlation with the
+visible words. It submits $(r_{j-1},1)$ and the dummy pair to a fresh
+single-endpoint challenge. If $j=h$, the left seed of this tree is
+missing. The right endpoint suffices to generate all remaining descendants
+honestly. If $j<h$, use the left endpoint. Either the next link has already
+been replaced and the suffix can be sampled without the right seed, or
+$j=d$ and the right seed belongs to the missing final party. These cases
+give the exact desired joint views. In particular we never assume a seed
+is uniform conditional on its public corrections.
+
+After these changes, switch the outer message. When $h=0$ the right
+endpoint generates the entire suffix. When $h>0$ the left endpoint
+suffices, since link one has been replaced if it exists. Finally reverse
+the changes in the second world. The bit-leaf bound gives $2n\delta$
+for the central change and $2\kappa\delta$ for each of $2p$ link changes.
+These are two averaged PRG tests at the center and four per replaced
+link, one pair for each world.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:rec}]
+Correctness follows from \cref{lem:roots,lem:repair} and the length
+calculation above. To transfer privacy, first use an independent initial
+$z$ and send $(z,P_C(z))$ without repair. This is an efficient randomized
+function of the uncompressed view given an efficient public field
+representation. Incorporate it into the final test of \cref{lem:links}.
+For either world, couple the repaired game to this game on the same
+roots and $z$. They disagree with probability at most $2^{-\kappa}$ by
+\cref{lem:repair}, even after conditioning on the actual common word.
+Adding the two probabilities proves \eqref{eq:advroot}. The tests never
+search for a good point or invert a fingerprint.
+\end{proof}
+
+\paragraph{Computation and security.}
+For fixed $m$, before compression the dealer uses two path expansions per
+level, or $2(n+d\kappa)$ calls. Enumerating the support can inspect $2^s$
+inputs. A simple worst-case implementation of repair tests at most $2^t$
+field points against this support. Decoding can scan that support once.
+For evaluation after decoding, store $w_{j-1}$ and compute the next table
+using \eqref{eq:rightweight}. Each full table uses $2^{2\kappa}$ inner
+evaluations. These estimates explain why \cref{thm:rec} is a result
+about communication. With $m$ fixed, $n\le\poly(\kappa)$ and efficient
+public field arithmetic, the adversary reductions can sample the prefix
+and suffix and compute the initial fingerprint in polynomial time.
+A field basis and its reduction polynomial may be fixed publicly and
+independently of the secret. No secret setup string is needed.

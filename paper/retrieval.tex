@@ -1,0 +1,227 @@
+\section{From assignments to private retrieval}\label{sec:retrieval}
+Let $X$ now be the $n$ address coordinates. For $z\in\F^X$ and $J\subseteq X$,
+write $z^J=\prod_{p\in J}z_p$ with empty product one. We use a collection of
+groups $H=(H_i)_{i\in I}$ with $s=|I|$ odd. For an integer $b\ge0$ our
+coverage requirement is
+\begin{equation}\label{eq:cover}
+ |X\setminus H(S)|+|S|-1\le b\quad
+ \text{whenever } S\subseteq I,\quad 2|S|>s .
+\end{equation}
+The two terms pay for positions with no eligible group and for positions
+lost to ties.
+
+\subsection{A shift polynomial with few labels}
+For each pair $(i,U)$ with $U\subseteq H_i$ introduce a separate query
+coordinate $y_{i,U}$. Labels from different groups stay distinct even if
+their subsets agree. Define
+\[
+ q_0=\sum_{i\in I}2^{|H_i|},\qquad
+ \sigma(z)_{i,U}=z^U.
+\]
+For the weights of \cref{lem:weights}, put
+\[
+ R_S(U)=X\setminus U(S),\qquad
+ G_S(z,y)=\sum_U \mu_S(U)\,z^{R_S(U)}
+                    \prod_{i\in S} y_{i,U_i}.
+\]
+In particular $G_\varnothing=z^X$. Define the majority bit
+$\Maj(S)=\Ind{2|S|>s}$ and its binary multilinear coefficients
+$a_S=\sum_{T\subseteq S}\Maj(T)$. Our polynomial is
+\begin{equation}\label{eq:poly}
+       F(z,y)=\sum_{S\subseteq I}a_S G_S(z,y).
+\end{equation}
+
+\begin{lemma}[Shift identity]\label{lem:shift}
+Assume \eqref{eq:cover}. The polynomial $F$ is multilinear in $z$ of
+degree at most $b$ in those variables, and
+\begin{equation}\label{eq:shift}
+       F(z,y+\sigma(z))+F(z,y)=z^X .
+\end{equation}
+\end{lemma}
+\begin{proof}
+When $a_S\ne0$, $S$ contains a strict majority and is itself a strict
+majority. For each nonzero term the exponent has size at most
+$|X\setminus H(S)|+|S|-1$ by \cref{lem:weights}. This gives the degree
+bound.
+
+In expanding $G_S(z,y+\sigma(z))$, let $R\subseteq S$ index those factors
+from which the $y$ variable was retained. Since all the assigned sets
+are disjoint, the other factors obey
+\[
+ z^{R_S(U)}\prod_{i\in S\setminus R} z^{U_i}
+       =z^{R_R(U|_R)}.
+\]
+The remaining expression depends only on $U|_R$. Summing by
+\eqref{eq:project} yields
+$G_S(z,y+\sigma(z))=\sum_{R\subseteq S}G_R(z,y)$.
+
+To see which terms survive, introduce formal bits $v_i$ and let
+$f(v)=\sum_S a_S\prod_{i\in S}v_i$. At the characteristic vector of $T$
+this equals $\Maj(T)$ by binary subset inversion. Since $s$ is odd,
+$f(v+\mathbf 1)+f(v)=1$ on every Boolean vector. Multilinear polynomials
+are determined by these values, again by subset inversion. The coefficient
+of $\prod_{i\in R}v_i$ in this last sum is $\sum_{S\supsetneq R}a_S$.
+It vanishes unless $R=\varnothing$, in which case it equals one.
+The same coefficients multiply $G_R$ in the left side of \eqref{eq:shift}.
+\end{proof}
+
+\subsection{The actual queries and answers}
+Draw $Q$ uniformly in $\F^{q_0}$. Send $Q$ and $Q+\sigma(a)$ to the two
+servers. For a query $Y$ and database address $x$, define a translation
+\[
+  \tau_x(Y)_{i,U}=\sum_{V\subseteq U}Y_{i,V}(\mathbf 1+x)^{U\setminus V}.
+\]
+The subset labels ensure each $Y_{i,V}$ is available. A server returns
+the coefficients, indexed by $J\subseteq X$ with $|J|\le b$, of the
+following polynomial in formal variables $u$:
+\begin{equation}\label{eq:answer}
+   P_{D,Y}(u)=\sum_{x\in\F^X}D(x)\,
+                 F(\mathbf 1+x+u,\tau_x(Y)).
+\end{equation}
+Here $\mathbf 1$ denotes the all-ones vector. Each server sends
+$B=\sum_{j=0}^b\binom nj$ bits, taking $\binom nj=0$ for $j>n$.
+The client evaluates both answers at $u=a$ and adds them. Its two
+coefficient vectors are $(a^J)_{|J|\le b}$.
+
+\begin{lemma}[Two-server protocol]\label{lem:pair}
+The preceding protocol satisfies \cref{def:pir} with lengths $(q_0,B)$.
+\end{lemma}
+\begin{proof}
+The first query is independent of $a$, and translation by
+$\sigma(a)+\sigma(a')$ couples the second queries. Equation
+\eqref{eq:answer} is linear in $D$. For $z=\mathbf 1+x+a$, the binomial
+expansion for each $U$ gives
+$\tau_x(Q+\sigma(a))=\tau_x(Q)+\sigma(z)$.
+Thus at $u=a$ the contribution from address $x$ to the sum is
+$D(x)z^X$ by \cref{lem:shift}. The product $z^X$ equals one exactly
+when $x=a$. Summing proves correctness.
+\end{proof}
+
+\paragraph{A six-coordinate example.}
+Take $I=\{1,2,3\}$ and
+$H_1=\{1,2,3,4\}$, $H_2=\{1,2,5,6\}$, $H_3=\{3,4,5,6\}$.
+Every pair covers all six positions, so \eqref{eq:cover} holds for $b=2$.
+The two query lengths are $3\cdot16=48$ bits, and the response has
+$1+6+15=22$ bits. In the translation, the label $(1,\{1,2\})$ collects
+four terms, including $Y_{1,\varnothing}(1+x_1)(1+x_2)$.
+For that label the difference of the two translated queries is
+$(1+x_1+a_1)(1+x_2+a_2)$. This illustrates the role of the empty-set
+label, whose shift is always one.
+
+\subsection{Parameters for two servers}
+Fix $k\ge1$. Set $r=4k$, $K=12rk=48k^2$, and $D_0=K(K+5)$.
+When $n\ge K$ let
+\[
+   t=\lfloor n/K\rfloor+1,\qquad s=2t+1,\qquad b=3t.
+\]
+The variable $t$ here counts groups up to a factor of two and is local
+to this parameter calculation.
+
+\begin{lemma}[Coverage and answer size]\label{lem:cover}
+There are $s$ groups of size at most $D_0$ satisfying \eqref{eq:cover}.
+For these parameters $q_0\le 5\cdot 2^{D_0}n$ and $B^k\le 2^n$.
+\end{lemma}
+\begin{proof}
+Sample independently $D_0$ positions with replacement for each group
+and keep its distinct positions. For any strict majority $S$ and any
+set of $t$ positions, the probability that all groups in $S$ avoid that
+set is at most
+\[
+ (1-t/n)^{D_0t}\le 2^{-(K+5)t}.
+\]
+Indeed $t/n\ge 1/K$ and $(1-1/K)^K\le 1/2$ by Bernoulli's inequality
+applied to the reciprocal. There are at most $2^{n+s}$ choices of the
+pair, and $n+s\le Kt+2t+1<(K+5)t$. Some table avoids every failure.
+Each majority misses at most $t-1$ positions, and $|S|-1\le2t$.
+Also $s\le5n$, giving the query bound.
+
+By the binomial theorem, $Br^n\le r^b(r+1)^n$.
+Bernoulli's inequality gives
+$(r/(r+1))^k\ge1-k/(r+1)\ge3/4$.
+Using $r\le2^r$ we get
+\[
+ 3^n B^k \le 4^n r^{bk}\le 4^n 2^{rbk}.
+\]
+Since $Kt\le n+K\le 2n$, we have $2rbk\le n$. Now
+$4^n 2^{n/2}\le6^n$, which proves the claim.
+\end{proof}
+
+For $1\le n<K$ use one group $H_1=X$, the polynomial
+$F(z,y)=y_{1,X}$, and $b=0$. Its shift is $z^X$, $q_0=2^n$ and $B=1$.
+The constant $C_2(k)=5\cdot2^{D_0}+2^K$ works for both cases.
+A fixed injection into longer query strings and a left inverse allow us
+to pad to any length at least $q_0$. On strings outside the image the
+server uses a fixed default decoded query. For the bound in
+\eqref{eq:short} one may pad to $C_2(k)n$. Padding to
+$\max(n,q_0)$ suffices in an implementation.
+
+\subsection{Adding a server without losing the exponent}
+Suppose an outer protocol has $m$ servers and lengths $(q,B)$.
+Pick one server $i_*$ to replace. The two new servers see the same
+database $D$. For each $j\in\{1,\ldots,B\}$ they can form the virtual
+database on $\bits q$
+\[
+                 T_j(v)=\Ans_{i_*}(D,v)_j.
+\]
+The client runs a two-server inner PIR with lengths $(u,J)$ on the
+address $Q_{i_*}$, using independent randomness. Assume $u\ge q$.
+Each new server receives just one inner query and uses it for every
+$T_j$. The other servers receive padded outer queries.
+
+\begin{lemma}[Server splitting]\label{lem:split}
+The resulting protocol satisfies \cref{def:pir} with $m+1$ servers,
+$u$ query bits and $BJ$ answer bits per server, allowing zero padding.
+\end{lemma}
+\begin{proof}
+Keep one coordinate of each $J$-block for each retained server and fill
+the rest with zeros. For a new server, multiply its inner coefficient
+vector by the outer coefficient $c_{i_*,j}$ in block $j$. The inner
+decoder first recovers $T_j(Q_{i_*})$ for each $j$. Applying the outer
+decoder gives $D(a)$. Linearity follows by composition.
+
+If a retained server is missing, apply the outer tape permutation for
+this server. It preserves $Q_{i_*}$, so the inner tape can be unchanged.
+If a new server is missing, apply the outer permutation for $i_*$.
+For each fixed old tape, the two resulting indices into the virtual table
+may differ. Apply the inner permutation for this pair of indices and
+the missing new server. This triangular map of the two tapes is bijective
+and preserves the complete observed query tuple.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pir}]
+The base case follows from \cref{lem:pair,lem:cover} and the small case.
+To obtain exponent parameter $k$ for $m+1$ servers, first take an
+$m$-server protocol at parameter $2k$ with constant $C$. Next take the
+two-server protocol for $q$ address bits at parameter $2kC$ with
+constant $D'$. We have
+\[
+ q\le Cn,\quad B^{2k}\le C2^n,\qquad
+ q\le u\le D'q,\quad J^{2kC}\le D'2^q\le D'2^{Cn}.
+\]
+In particular $J^{2k}\le D'2^n$. Therefore
+$(BJ)^{2k}\le CD'2^{2n}$ and $(BJ)^k\le CD'2^n$.
+The query length lies between $n$ and $CD'n$. This proves the induction
+using \cref{lem:split}. Zero extension proves the arbitrary-length bound
+since $2^{\lceil\log N\rceil}<2N$.
+
+For the lower bound, tabulate every server's answer to every possible
+query. This table must determine $D$, because for any target we may fix
+one client tape and decode its bit from the table. There are $2^N$
+databases and at most $2^{m2^q B}$ tables.
+\end{proof}
+
+\paragraph{Uniform implementation.}
+The cover can be chosen by conditional expectation. Count the expected
+number of missed majority--set pairs after each partial choice of table
+entries. A pair contributes zero if already hit, and otherwise
+$(1-t/n)^a$ for $a$ remaining draws in its groups. Trying each next
+position and minimizing this sum preserves a value below one. These
+rational counts have polynomial bit length for fixed $k$. Enumerating
+all pairs costs $2^{O_k(n)}$ times a polynomial factor. Since
+$s+\sum_i|H_i|=O_k(n)$, the procedure following \eqref{eq:invert} has
+the same form. Expanding \eqref{eq:answer} by subsets also takes
+$2^{O_k(n)}$ bit operations. At each split the virtual table has $2^q$
+entries, with $q=O_{m,k}(n)$. The number of splits is fixed. Hence
+public preparation, client and server work are all polynomial in $N$
+for each fixed $m,k$. This estimate gives no practical degree bound
+independent of the chosen parameters.

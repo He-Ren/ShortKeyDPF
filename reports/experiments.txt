@@ -1,0 +1,39 @@
+== check_cells.py ==
+PASS groups=1 positions=2 events=3 negative_cycles=0 cells=2 tied=0 triple_or_more=0 max_omissions=0 odd_weights=2 projections=3
+PASS groups=2 positions=4 events=45 negative_cycles=2 cells=8 tied=2 triple_or_more=0 max_omissions=1 odd_weights=8 projections=9
+PASS groups=3 positions=6 events=4913 negative_cycles=308 cells=94 tied=50 triple_or_more=1 max_omissions=2 odd_weights=68 projections=27
+PASS groups=4 positions=4 events=1125 negative_cycles=40 cells=646 tied=315 triple_or_more=27 max_omissions=3 odd_weights=118 projections=81
+PASS groups=5 positions=10 events=1419857 negative_cycles=28345 cells=4312 tied=3735 triple_or_more=0 max_omissions=4 odd_weights=4312 projections=243
+== check_owner_pir.py ==
+PASS m=3 w=6 cells=94 cells_with_ties=50 marginals=12 F_terms=17 answer_degree=2<=2 query_bits=124 answer_bits=21 PIR_trials=64
+PASS m=5 w=10 cells=4312 cells_with_ties=3735 marginals=80 F_terms=1195 answer_degree=3<=3 query_bits=400 answer_bits=1081 PIR_trials=64
+All checks passed in 0.440s.
+== check_vector_dpf.py ==
+Compact two-server PIR: w=6, q=48, B=22, 396 checks OK
+Compact two-server PIR: w=10, q=80, B=176, 396 checks OK
+Outer and inner (q,B): (6,4), (12,22)
+All 3-server query-pair distributions and reconstruction: 1048576 cases OK
+Full three-party DPF: 32 output bits OK with 128-bit seeds
+== check_wire.py ==
+PASS padded DPF q=12 B=88 kappa=128 subkey_bits=1776 party_bits=7104 edge_addresses=196608 points=32
+PASS PIR transcripts=64 upload_bits=21312 reply_bits=3 total_bits=21315
+== check_tree_hybrid.py ==
+Tree split: 9344 ideal expansion cases PASS
+Tree hybrid: 64 exact rational identities, both roles PASS
+Coalitions: 28 fresh-coin identities, 12 missing positions PASS
+== check_nested_seeds.py ==
+m=3 k=3 n=3: 512 point checks OK
+m=3 k=4 n=3: 512 point checks OK
+m=3 k=5 n=3: 512 point checks OK
+m=4 k=3 n=3: 512 point checks OK
+m=4 k=4 n=3: 512 point checks OK
+m=4 k=5 n=3: 512 point checks OK
+GF(2^32) irreducible, m=3 k=2 n=14, S=23, T=66 -> 64 bits, tries=1, forced collision on n=3 repaired in 3 tries
+== check_dpf_end_to_end.py ==
+All 4096 field elements, 64 CW, worst bad-z count 58, union bound 630 PASS
+m=3 k=2 n=3: 4096 tapes, 2816 distinct CW, 4096 repaired, 32768 output bits, 28672 PIR checks PASS
+m=4 k=2 n=2: 32768 tapes, 22528 distinct CW, 32768 repaired, 131072 output bits, 524288 PIR checks PASS
+m=5 k=1 n=3: 4096 tapes, 2048 distinct CW, 4096 repaired, 32768 output bits, 28672 PIR checks PASS
+66 -> 64 public bits, 49152 output bits PASS
+End-to-end total: 245760 output bits PASS
+PASS 7 experiment programs
