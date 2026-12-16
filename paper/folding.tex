@@ -1,0 +1,180 @@
+\section[Direct folding for PIR]{Information-theoretic PIR by direct folding}\label{app:fold}
+This appendix records the second PIR construction from our working notes.
+Its goal is small \emph{total} communication. We spell out the direct
+variant to make the comparison with Zyskind~\cite[Sections 2--3]{ZPIR}
+precise. The local identity is the one in \cite[Lemma 2.2]{ZPIR}.
+It combines the row polynomials of Ragavan~\cite[Theorem 5.3]{Ragavan}
+with masked products as in Ball, Podolskii and Prior~\cite[Appendix A]{BPP}.
+We use individual address bits throughout and expand all terms. Zyskind
+also refines blocks of labels to control server time. We claim no priority
+for the common method or the communication bound.
+
+\paragraph{Parameters and goal.}
+Take $N=2^n$, $n\ge1$, $m\ge2$ and number the servers $1,\ldots,m$
+in this appendix. Put
+\[
+ d_*=(10m+1)(n+1),\qquad
+ K_0=\max\{96,\lceil8\log d_*\rceil\},\qquad
+ R=96\lceil\log(n+1)\rceil .
+\]
+Using the cited row theorem, the following one-round protocol has
+perfect reconstruction and privacy against any $m-1$ servers. If $H$
+counts all query bits and $B$ bounds each server's answer length, then
+\begin{equation}\label{eq:direct-size}
+ H\le mn(1+2n)^{R\binom m2},\qquad
+ B\le\left(\sum_{r=0}^{\min(n,K_0-1)}\binom nr\right)^{m-1}.
+\end{equation}
+Thus $H+mB=2^{O_m((\log(n+2))^2)}$. The protocol uses no cryptographic
+assumption. Its proof uses an external algebraic theorem.
+
+\subsection{The fixed queries}
+The client uniformly XOR-shares the address $a=X_1+\cdots+X_m$ by
+sampling the first $m-1$ strings independently and setting the last one
+to complete the sum. List $\Gamma_i$ initially consists of the $n$ bits of
+$X_i$. For each $j=2,\ldots,m$, process each $i<j$ in increasing order.
+For this pair perform $R$ passes. Freeze the old list $\Gamma_i$ at the
+start of each pass. For every old label $\gamma$ and coordinate
+$\ell\in[n]$, append the following bits to the respective lists:
+\[
+ \Gamma_i:\ p_{\gamma\ell},\qquad
+ \Gamma_j:\ y_{\gamma\ell}=p_{\gamma\ell}+(1+X_{j,\ell})\gamma .
+\]
+Each pad is a fresh independent uniform bit, indexed also by the pair
+and pass. All labels of a pass are sent, independent of which terms
+use them. The client constructs every list locally before sending one
+query per server. A pass is a step in query generation.
+
+\paragraph{Privacy.}
+The initial visible shares are jointly uniform. With both endpoints
+visible the new entries are computed from the visible state and fresh
+pads. With only $i$ visible the new entries are just pads. With only $j$
+visible, even conditional on the entire old state, the new entries are
+a uniform array translated by a fixed array. Induction gives the same
+joint distribution for every target. Equivalently, couple the initial
+shares by changing only a missing share, then translate fresh pads to
+preserve the visible masked bits when the source is hidden. This
+triangular change is invertible.
+
+\subsection{One pass of degree reduction}
+Let $u=X_j$, let $S\subseteq[n]$ have size $k\ge K_0$, and let
+$b_1,\ldots,b_d$ be old labels of server $i$ with $1\le d\le d_*$.
+We separate a product $u^S\prod_t b_t$ into a term local to $j$ and
+a residual of lower degree in $u$. Set $h=\lfloor k/48\rfloor$ and
+$Q=2^k-1$. For an integer $v$, let $\wt(v)$ count its binary ones,
+and for an exponent vector $A$ let $|A|=\sum_t A_t$.
+
+\paragraph{Algebraic input.}
+By \cite[Definition 5.2 and Theorem 5.3]{Ragavan} an ordinary polynomial
+$P(Z)=\sum_A p_A Z^A$ over $\F$ has degree at most $2^{24h}d^3$
+and $\sum_t\wt(A_t)\le d+8h$ for each nonzero term. It can be chosen
+so that for every Boolean $b$, the expansion
+$P(Z+b)=\sum_V c_V(b)Z^V$ has $c_0(b)=\prod_t b_t$ and
+$c_V(b)=0$ whenever $0<\wt(|V|)<h$. These conditions concern ordinary
+exponents before any Boolean reduction. Here
+$24h+3\log d\le k/2+3k/8=7k/8$, so $\deg P<Q$.
+
+\paragraph{Separation.}
+Fix a binary basis $(e_\ell)_{\ell\in S}$ of $\mathbb F_{2^k}$ and
+a binary linear map $\pi$ to $\F$ with $\pi(1)=1$. Set
+\[
+ z=\sum_{\ell\in S}e_\ell(1+u_\ell),\qquad
+ E_t=\sum_{\ell\in S}e_\ell p_{b_t\ell},\qquad
+ Y_t=\sum_{\ell\in S}e_\ell y_{b_t\ell}=E_t+zb_t .
+\]
+Server $j$ can compute $A_j=\pi(\sum_A p_A z^{Q-|A|}Y^A)$.
+Expand the powers after substitution and collect equal powers of $E$.
+This gives $\pi(\sum_V c_V(b)z^{Q-|V|}E^V)$ even at $z=0$, since no
+division is used. Because $z^Q=1+u^S$, we obtain
+\begin{equation}\label{eq:direct-pass}
+ u^S\prod_t b_t
+ = A_j+\underbrace{\prod_t b_t+
+   \pi\left(\sum_{V\ne0} c_V(b)z^{Q-|V|} E^V\right)}_{\text{residual}} .
+\end{equation}
+In particular the unmasked product in the residual is essential.
+
+The residual has $u$-degree at most $k-h$. Indeed,
+$\wt(Q-|V|)=k-\wt(|V|)$ and a Frobenius power of a binary affine form
+is affine in its bits. Its degree in old labels and pads together is at
+most $d+8h$, since each binary digit of an exponent in $P$ supplies one
+factor linear in those bits with $u$ fixed. Before substitution the
+local term $A_j$ has degree at most $k+d+8h$ in the receiver's labels.
+These bounds hold after collecting terms in the unique multilinear
+representation on bits. For $d=0$ send the term $u^S$ directly to the
+local expression for $j$ without introducing a residual.
+
+\subsection{Successive shares and decoding}
+Start with the multilinear representation of the database function
+$D(X_1+\cdots+X_m)$. Its coefficients depend linearly on $D$. Before
+inserting server $j$, each term, apart from its database coefficient,
+has the form
+\[
+ \left(\prod_{\ell=2}^{j-1}X_\ell^{T_\ell}\right)
+ M(\Gamma_i)\,X_j^S\prod_{\ell=j+1}^m X_\ell^{S_\ell},
+ \qquad i<j,\quad |T_\ell|<K_0 .
+\]
+Here $M$ is a monomial in one server's labels. For $j=2$ take $i=1$.
+The prefix factors are reserved for the client. They are tracked
+separately even if a factor also appears in the local monomial.
+
+During the passes for $(i,j)$, apply \eqref{eq:direct-pass} to terms
+of this owner with $|S|\ge K_0$. Terms transferred to $j$ finish this
+insertion with $T_j=\varnothing$. Expand each residual in $X_j$ and
+continue at $i$. For a remaining support of size below $K_0$ set
+$T_j=S$. All monomials in a pass use the same queries.
+The splitting rules use formal labels, so a server can determine which
+terms to evaluate without the other servers' label values.
+
+On a continuing branch, $k$ drops by at least $\lfloor k/48\rfloor
+\ge k/96$. Since $(95/96)^{96}<1/2$, $R$ passes suffice. The gaps along
+one branch sum to at most $n$ in each insertion, including the last gap
+if it transfers. The local degree increases by at most $8n$ for the
+gaps, plus at most $n$ on the sole transfer. Starting at degree at most
+$n$, this stays below $d_*$ and justifies each invocation of the row
+theorem. The displayed form is therefore preserved with one more share
+in the prefix.
+
+\subsection{Answer length and a three-server comparison}
+For each tuple $T=(T_2,\ldots,T_m)$ of small supports, server $i$ sends
+the sum $A_{i,T}$ of its final local terms, including database coefficients.
+Empty slots contain zero. The client computes
+\[
+ \sum_T\left(\prod_{j=2}^m X_j^{T_j}\right)\sum_{i=1}^m A_{i,T}
+ = D(a).
+\]
+The identity follows term by term, proving perfect correctness.
+Answers are linear in the database and reconstruction is linear in the
+answers. The tuple count gives the bound on $B$ in \eqref{eq:direct-size}.
+Each pass adds at most twice $n$ times the current total label count,
+which gives the bound on $H$. Conversely, in this literal schedule
+the first server alone has at least $n(1+n)^R$ labels after the first
+pair. This explains why this version does not provide logarithmic upload.
+
+\paragraph{Three servers.}
+The literal upload can be counted exactly. Write $A=(1+n)^R$.
+Each pass multiplies the old server's list length by $1+n$ and adds
+the same number of new bits to each endpoint. After processing $(1,2)$
+both servers hold $nA$ labels. Processing $(1,3)$ and $(2,3)$ therefore
+gives the three query lengths
+\[
+ q_1=q_2=nA^2,\qquad q_3=n+2nA(A-1).
+\]
+Each answer is indexed by two small supports, one from $X_2$ and one
+from $X_3$. Consequently both the total upload and the total transcript
+have order $2^{\Theta((\log(n+2))^2)}$ in this implementation. This is
+where its advantage for retrieval becomes a cost for point sharing.
+In \eqref{eq:fold}, enumerating the $2^{q_1}$ possible addresses now
+takes superpolynomial time in $N$. With the short queries of
+\cref{thm:pir} the same enumeration takes at most $N^C$ steps.
+
+\paragraph{Verification boundary.}
+\code{PIRPrivacy} proves the joint query coupling for every fixed schedule,
+the degree recurrences, and reconstruction and size bounds given the
+corresponding representation, local identities, support limits and
+schedule bounds. It uses a larger dictionary of ordered coordinate lists.
+\code{PIRRow.fold\_from\_words} verifies the field identity given the
+translation identity, degree bounds, encoding and projection. The
+existence of the row polynomial and the assembly of a valid global
+expansion are outside these Lean results. The accompanying test checks
+a five-bit example with 32 independent database coefficients and 26,694
+output terms. A separate small schedule checks all three visible pairs
+over 262,144 states. Neither test is an asymptotic proof.

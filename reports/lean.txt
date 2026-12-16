@@ -2,55 +2,57 @@ Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
 PASS Hybrid
 PASS Nested
 PASS Bridge
+PASS PIRPrivacy
 PASS LiftBinomial
 PASS Lift
 PASS Fingerprint
-PASS Tree
-PASS ShiftPIR
 PASS LiftBounds
+PASS ShiftPIR
+PASS PIRRow
 PASS Budget
-PASS Compressed
 PASS CompressedGame
 PASS LiftShift
 PASS Mean
-PASS RootWork
-PASS Normalize
 PASS ShiftMajority
+PASS ShiftWitness
+PASS Normalize
 PASS Coins
 PASS Edge
-PASS Leaf
-PASS Final
-PASS Recoin
-PASS LiftEdge
-PASS ShiftWitness
-PASS Split
-PASS EdgeIdeal
-PASS LiftCover
 PASS LiftData
 PASS Cells
-PASS EdgeChallenge
-PASS ShiftDelta
+PASS LiftCover
+PASS LiftEdge
+PASS Recoin
 PASS Owners
-PASS PRG
-PASS LiftFamily
-PASS ShiftSparse
-PASS Focus
-PASS LiftDomain
-PASS Mix
+PASS EdgeIdeal
+PASS Tree
+PASS ShiftDelta
 PASS TieBound
-PASS Totals
+PASS EdgeChallenge
+PASS Compressed
+PASS Leaf
+PASS LiftFamily
+PASS Final
 PASS Parity
-PASS Single
-PASS VectorTree
-PASS Security
+PASS LiftDomain
+PASS RootWork
+PASS ShiftSparse
+PASS Split
 PASS ShiftCone
+PASS PRG
 PASS EdgePrivacy
-PASS VectorSecurity
-PASS RootPaper
 PASS ShiftBellman
+PASS Focus
+PASS Mix
+PASS VectorTree
+PASS Totals
+PASS Single
+PASS VectorSecurity
+PASS Security
 PASS EdgeVector
-PASS Audit
+PASS RootPaper
 PASS EdgeFinal
+PASS Audit
 PASS EdgePaper
 PASS EdgeWire
 PASS EdgeDirect
@@ -299,5 +301,44 @@ PASS AuditExtended
 'RootWork.weight_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RootWork.full_sweep' depends on axioms: [propext, Quot.sound]
 'RootWork.weights_eval' depends on axioms: [propext, Quot.sound]
-PASS 62 modules, 238 axiom reports
+'PIRPrivacy.sumW_bump' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.shareSum_initial' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.moveInitial_inverse' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.initial_outside' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.advance_share' does not depend on any axioms
+'PIRPrivacy.twist_inverse' depends on axioms: [propext]
+'PIRPrivacy.word_agrees' does not depend on any axioms
+'PIRPrivacy.advance_outside' depends on axioms: [propext]
+'PIRPrivacy.run_share' does not depend on any axioms
+'PIRPrivacy.align_inverse' depends on axioms: [propext]
+'PIRPrivacy.run_outside' depends on axioms: [propext]
+'PIRPrivacy.query_shareSum' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.transport_inverse' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.transport_agrees' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.full_threshold_privacy' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.full_threshold_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRPrivacy.degree_after_rounds' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.hidden_budget' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.transfer_budget' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.projected_step' does not depend on any axioms
+'PIRPrivacy.fold_correct' depends on axioms: [propext]
+'PIRPrivacy.grouping_correct' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.folded_PIR_correct' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.dictionary_length' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.dictionary_mem' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.dictionary_correct' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.query_size' depends on axioms: [propext]
+'PIRPrivacy.communication_bound' depends on axioms: [propext, Quot.sound]
+'PIRPrivacy.communication_quasipolylog' depends on axioms: [propext, Quot.sound]
+'PIRRow.hom_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.hom_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.homogeneous_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.prod_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.projected_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.projected_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.folded_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.gate_iff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.pack_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRRow.fold_from_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 64 modules, 277 axiom reports
 Axioms observed: Classical.choice, Quot.sound, propext

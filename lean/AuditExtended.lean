@@ -1,3 +1,4 @@
+import PIRRow
 import EdgeStretch
 import EdgeWork
 import RootWork
@@ -109,3 +110,44 @@ import RootPaper
 #print axioms RootWork.weight_cells
 #print axioms RootWork.full_sweep
 #print axioms RootWork.weights_eval
+
+-- Supplementary comparison in Appendix A.
+#print axioms PIRPrivacy.sumW_bump
+#print axioms PIRPrivacy.shareSum_initial
+#print axioms PIRPrivacy.moveInitial_inverse
+#print axioms PIRPrivacy.initial_outside
+#print axioms PIRPrivacy.advance_share
+#print axioms PIRPrivacy.twist_inverse
+#print axioms PIRPrivacy.word_agrees
+#print axioms PIRPrivacy.advance_outside
+#print axioms PIRPrivacy.run_share
+#print axioms PIRPrivacy.align_inverse
+#print axioms PIRPrivacy.run_outside
+#print axioms PIRPrivacy.query_shareSum
+#print axioms PIRPrivacy.transport_inverse
+#print axioms PIRPrivacy.transport_agrees
+#print axioms PIRPrivacy.full_threshold_privacy
+#print axioms PIRPrivacy.full_threshold_counts
+#print axioms PIRPrivacy.degree_after_rounds
+#print axioms PIRPrivacy.hidden_budget
+#print axioms PIRPrivacy.transfer_budget
+#print axioms PIRPrivacy.projected_step
+#print axioms PIRPrivacy.fold_correct
+#print axioms PIRPrivacy.grouping_correct
+#print axioms PIRPrivacy.folded_PIR_correct
+#print axioms PIRPrivacy.dictionary_length
+#print axioms PIRPrivacy.dictionary_mem
+#print axioms PIRPrivacy.dictionary_correct
+#print axioms PIRPrivacy.query_size
+#print axioms PIRPrivacy.communication_bound
+#print axioms PIRPrivacy.communication_quasipolylog
+#print axioms PIRRow.hom_zero
+#print axioms PIRRow.hom_scale
+#print axioms PIRRow.homogeneous_translation
+#print axioms PIRRow.prod_bits
+#print axioms PIRRow.projected_indicator
+#print axioms PIRRow.projected_identity
+#print axioms PIRRow.folded_bit
+#print axioms PIRRow.gate_iff_zero
+#print axioms PIRRow.pack_word
+#print axioms PIRRow.fold_from_words

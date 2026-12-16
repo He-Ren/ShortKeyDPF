@@ -33,13 +33,22 @@ Numbering follows [the manuscript](paper/shortkeys.pdf). In the formalization, d
 | Lemma 18 | [Hybrid](lean/Hybrid.lean), [Security](lean/Security.lean), CoinsProof.joint_bound and security | Two central tests, four per link, resampling, and an additional loss of 2^(1−κ) after repair |
 | Operation counts | [EdgeWork](lean/EdgeWork.lean), run_setup, serialized, dealer_calls and local_calls, [RootWork](lean/RootWork.lean), raw_calls, repair_pairs, weights_eval and full_sweep | Counts for specified direct implementations, including equality to the mathematical evaluations |
 
+## Appendix A · Information-theoretic PIR by direct folding
+
+The main family's logarithmic upload and the supplementary protocol's quasi-polylogarithmic total communication are different guarantees. The main theorem does not depend on these two extra modules.
+
+* [PIRPrivacy](lean/PIRPrivacy.lean) proves full_threshold_privacy and full_threshold_counts for any fixed valid sequence of mask updates, followed by the degree recurrences. In this file Party m has m+1 servers. The query_size and communication_quasipolylog lemmas assume a TableSchedule and numerical bounds on the schedule and support sizes.
+* [PIRRow](lean/PIRRow.lean) proves fold_from_words assuming a finite-field encoding and projection, a polynomial translation identity and degree bounds. This covers the local equality even when the packed field element is zero.
+* PIRPrivacy.dictionary_correct takes the input representation, local separation identities and support bound as hypotheses. It uses a dictionary of ordered coordinate lists, which gives a coarser communication bound than the canonical support tuples in the text.
+* The external row-polynomial theorem, the derivation of the global expression with its degree and schedule invariants, linearity in the database and the exact three-server label count are justified mathematically in the appendix or its references. The Lean components do not constitute an unconditional end-to-end proof for this variant.
+
 ## Interpreting the reductions
 
 For Algorithm 1, [EdgeFinal](lean/EdgeFinal.lean) and [EdgePaper](lean/EdgePaper.lean) provide an intermediate bound of 8(m−1)(q+1)δ via two real messages. [EdgeDirect](lean/EdgeDirect.lean) switches the single exposed endpoint to a uniform key, which gives 4(m−1)(q+1)δ. [EdgeResult](lean/EdgeResult.lean) uses this sharper result on actual packets. The direct proof's tests are exactly the ones in EdgeDirect.Bounds. Replacing the long generator by two-child expansion multiplies the loss by 1+⌈B/(κ+2)⌉.
 
 For Algorithm 2, [RootPaper](lean/RootPaper.lean) defines the adversary on lists of transmitted packets, including their order. Its wire_advantage uses CoinsProof.Bounds from [Security](lean/Security.lean). The reduction sees one endpoint at a time and can pass the adversary an unrepaired fingerprint of the common word. The proof bounds the change caused by repair. There is no inverse-fingerprint computation inside the PRG test.
 
-The two [audit](lean/Audit.lean) [modules](lean/AuditExtended.lean) request dependencies of the named results using Lean's print-axioms command. The clean replay compiled 62 modules with warnings treated as errors and checked 238 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
+The two [audit](lean/Audit.lean) [modules](lean/AuditExtended.lean) request dependencies of the named results using Lean's print-axioms command. The clean replay compiled 64 modules with warnings treated as errors and checked 277 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
 
 ## What the code does and does not certify
 
@@ -56,5 +65,6 @@ The proofs are finite. They include the parameter quantifiers and reductions use
 | [check_tree_hybrid.py](experiments/check_tree_hybrid.py) | Bijections and finite rational hybrid identities |
 | [check_nested_seeds.py](experiments/check_nested_seeds.py) | Root recursion, finite-field operations and forced collisions |
 | [check_dpf_end_to_end.py](experiments/check_dpf_end_to_end.py) | Exhaustive tiny root tapes, repaired words and retrieval checks |
+| [check_pir_row_fold.py](experiments/check_pir_row_fold.py) | Direct folding example, finite row identities and a separate three-server query privacy enumeration |
 
-[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. It is not counted as an eighth test. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.
+[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. The eight tests are counted separately from this helper. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.

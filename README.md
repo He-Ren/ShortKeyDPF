@@ -4,11 +4,12 @@
 
 Yiping Liu · Tsinghua University · <liu-yp23@mails.tsinghua.edu.cn>
 
-Read the [17-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
+Read the [21-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
 
 ## What is proved
 
 * For fixed m ≥ 2 and integer k ≥ 1, one round of linear PIR protects against every proper coalition. For 2^n database bits a constant C depending on m and k gives n ≤ q ≤ Cn query bits per server and B^k ≤ C·2^n for the reply length B. The theorem includes a separate arbitrary-length version and a counting lower bound.
+* [Appendix A](paper/folding.tex) compares an earlier share-by-share PIR derivation with [Zyskind's preprint](https://hexagonmath.org/2612.02062v1), first posted on 14 December 2026. Both give total communication $2^{O_m((\log\log N)^2)}$. The direct variant uses the row theorem of Ragavan and the same local separation as Zyskind. It offers no improvement over that communication bound. Zyskind also obtains a near-linear server time guarantee. Only the components listed in the proof index are machine-checked for Appendix A.
 * Algorithm 1 uses a dealer and independently generated two-party vector keys on every directed edge. Each party gets 2(m−1)(κ+q(κ+2)+B) bits. It is polynomial-time in the seed length κ for each fixed polynomial domain cap. The constants are large and the local algorithm enumerates the query alphabet.
 * Algorithm 2 shares the right roots recursively and fingerprints the common corrections. A key uses at most 5(n+1+mκ) bits. The guarantee is about communication. Repair, inversion and evaluation may take exponential work.
 * Each DPF yields a one-round computational PIR with one bit returned by each server. The uncompiled, linear PIR has perfect query privacy and a longer answer.
@@ -52,7 +53,7 @@ The convenience launcher uses an existing `D:\DPFLeanEnv\toolchain\bin\lean.exe`
 
 ## Evidence
 
-* [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion and finite hybrids.
+* [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion, finite hybrids and the supplementary direct folding test.
 * [Lean replay](reports/lean.txt) records strict compilation and the reported axiom dependencies.
 * [Paper build](reports/paper.txt) records the PDF check.
 * [SHA-256 manifest](reports/SHA256SUMS) covers sources, the PDF, the scripts and the other reports. Paths are relative to the repository root.

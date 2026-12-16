@@ -22,5 +22,5 @@ roots = [
   "RootWork", "Security", "ShiftBellman", "ShiftCone", "ShiftDelta",
   "ShiftMajority", "ShiftPIR", "ShiftSparse", "ShiftWitness", "Short",
   "Single", "Split", "TieBound", "Totals", "Tree",
-  "VectorSecurity", "VectorTree"
+  "VectorSecurity", "VectorTree", "PIRPrivacy", "PIRRow"
 ]

@@ -16,26 +16,28 @@ Even a bound of $q=O(\log^2 N)$ would allow superpolynomial work.
 
 \begin{center}
 \begin{minipage}{\linewidth}
-\captionof{table}{Perfectly private PIR against all but one server.}\label{tab:pir}
+\captionof{table}{Information-theoretic PIR with perfect privacy against $m-1$ servers.}\label{tab:pir}
 \small
 \renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-Protocol & Servers & Query bits per server & Reply bits per server\\
+Protocol & Upload per server & Reply per server & Total bits\\
 \midrule
-Beimel--Ishai~\cite{BI} & $m$ & $O(\log N)$ & $O(N^{1-1/m+\eta})$\\
-Ragavan~\cite{Ragavan} & $2$ & \multicolumn{2}{c@{}}{$2^{O((\log\log N)^2)}$ bits in total}\\
-Zyskind~\cite{ZPIR} & $m$ & \multicolumn{2}{c@{}}{$2^{O((\log\log N)^2)}$ bits in total}\\
+Beimel--Ishai~\cite{BI} & $O(\log N)$ & $O(N^{1-1/m+\eta})$ & $O(N^{1-1/m+\eta})$\\
+\textbf{Short queries} (\cref{thm:pir}) & $O(\log N)$ & $O(N^\varepsilon)$ & $O(N^\varepsilon)$\\
 \midrule
-\textbf{This work} (\cref{thm:pir}) & $m$ & $O(\log N)$ & $O(N^\varepsilon)$\\
+Ragavan~\cite[Thm.~8.8]{Ragavan} & \multicolumn{2}{c}{combined bound} & $2^{O_m(J^{1+\lceil\log m\rceil})}$\\
+Zyskind~\cite[Thm.~1.1]{ZPIR} & \multicolumn{2}{c}{combined bound} & $2^{O_{m,\eta}(J^2)}$\\
+\textbf{Direct folding} (\cref{app:fold}) & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$\\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 {\footnotesize\raggedright
-Here $m\ge2$ and $\eta,\varepsilon>0$ are fixed. Total communication
-counts all queries and replies across the servers. The constant in our
-query bound depends on both $m$ and $\varepsilon$.\par}
+All rows are one-round protocols for a replicated $N$-bit database.
+Here $J=\log_2(\log_2 N+2)$ and $m\ge 2$, $\eta,\varepsilon>0$ are fixed.
+The last row records a variant of the method in~\cite{ZPIR} for comparison.
+It makes no improvement to Zyskind's total bound.\par}
 \end{minipage}
 \end{center}
 
@@ -70,7 +72,7 @@ permutation of the tapes that preserves every query except possibly $Q_h$
 when passing from $a$ to $a'$. This implies perfect privacy by coupling.
 \end{definition}
 
-\begin{theorem}[Logarithmic upload]\label{thm:pir}
+\begin{theorem}[Information-theoretic PIR with logarithmic upload]\label{thm:pir}
 For every $m\ge2$ and integer $k\ge1$ there is an integer $C=C(m,k)\ge1$
 such that for every $n\ge1$ a one-round PIR as in \cref{def:pir} exists with
 \begin{equation}\label{eq:short}
@@ -199,6 +201,20 @@ necessary in the two-server linear setting. In its stated small-answer
 range, \cite[Theorem 11.9(3)]{Ragavan} gives a per-server upload lower
 bound of $\Omega(\log^2 N/\log(2+B/\log N))$. Consequently, a fixed
 constant in $q=O(\log N)$ cannot support $B=N^{o(1)}$ in that setting.
+
+\paragraph{What changes with three servers?}
+With privacy against two servers, the first two rows of \cref{tab:pir}
+keep each query logarithmic and change the answer exponent from
+$2/3+\eta$ to $\varepsilon$. The last three rows instead minimize total
+communication. For $m=3$, the exponent of $J$ in
+Ragavan's tree construction~\cite[Theorem 8.8]{Ragavan} is three.
+The direct share-by-share reduction in \cref{app:fold} gives two,
+as does Zyskind~\cite{ZPIR}. Both use masked products, a homogenized
+row polynomial and successive insertions of servers. Zyskind also
+brings the server time down to $O_{m,\eta}(N^{1+\eta})$ for each fixed
+$\eta>0$. The direct expansion in the appendix has no such time bound.
+For the DPF compiler we use \cref{thm:pir}, since the bound on total
+communication alone does not put $2^q$ in $\poly(N)$.
 
 \paragraph{Distributed point functions.}
 Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and Ishai
