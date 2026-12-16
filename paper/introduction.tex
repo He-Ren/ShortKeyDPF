@@ -1,40 +1,53 @@
 \section{Introduction}
-A client wants one bit of a replicated database. Each server can read the
-entire database, and all but one can pool their queries. How short can the
-queries be if each server may return a small power of the database length?
-The distinction between query length and total communication matters when
-another algorithm uses a query as an address. For example, enumerating
-$q$-bit queries takes $2^q$ steps. A logarithmic query keeps this operation
-polynomial in the database length. A bound of $\log^2 N$ bits already
-permits a superpolynomial enumeration.
+How short can a private query be when all but one server may collude?
+Consider a client retrieving one bit from an $N$-bit database replicated
+at $m$ servers. Suppose each query must fit in $O(\log N)$ bits.
+For any fixed $m\ge 2$, we show that each server can answer with
+$O(N^\varepsilon)$ bits for \emph{every} fixed $\varepsilon>0$ while
+preserving perfect privacy. For three servers this replaces the exponent
+$2/3+\eta$ of Beimel and Ishai~\cite[Corollary 2]{BI} by an arbitrarily
+small positive constant at the same asymptotic query length.
 
-Our starting point is a problem about deleting competitors. At each position
-some of the competitors are eligible. The highest score wins, with the
-position left unassigned in a tie. Deleting a competitor changes the
-outcome, sometimes at many positions. We show how to assign binary
-weights to outcomes so that deleting any set of competitors has exactly
-the same effect on the weighted counts as rerunning the competition
-without them. The nonzero weights lose few positions. We apply this fact to
-the polynomial approach to PIR of Ragavan~\cite{Ragavan}. The resulting
-query alphabet has polynomial size even for an arbitrarily small fixed
-answer exponent.
+The distinction between upload and total communication matters when a
+second algorithm uses a query as an address. Our compiler for distributed
+point functions enumerates all $2^q$ possible queries of length $q$.
+With logarithmic upload, this enumeration is polynomial in $N$.
+Even a bound of $q=O(\log^2 N)$ would allow superpolynomial work.
 
 \begin{center}
+\begin{minipage}{\linewidth}
+\captionof{table}{Perfectly private PIR against all but one server.}\label{tab:pir}
 \small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-Protocol & Query bits per server & Reply bits & Privacy \\
+Protocol & Servers & Query bits per server & Reply bits per server\\
 \midrule
-Linear PIR & $O(\log N)$ & $O(N^\varepsilon)$ & Perfect\\
-Via Algorithm 1 & $O(\kappa\log N+N^\varepsilon)$ & $1$ & PRG\\
-Via Algorithm 2 & $O(\kappa+\log N)$ & $1$ & PRG\\
+Beimel--Ishai~\cite{BI} & $m$ & $O(\log N)$ & $O(N^{1-1/m+\eta})$\\
+Ragavan~\cite{Ragavan} & $2$ & \multicolumn{2}{c@{}}{$2^{O((\log\log N)^2)}$ bits in total}\\
+Zyskind~\cite{ZPIR} & $m$ & \multicolumn{2}{c@{}}{$2^{O((\log\log N)^2)}$ bits in total}\\
+\midrule
+\textbf{This work} (\cref{thm:pir}) & $m$ & $O(\log N)$ & $O(N^\varepsilon)$\\
 \bottomrule
-\end{tabularx}
-\parbox{\linewidth}{\footnotesize\raggedright
-All rows protect against all but one server. Constants may depend on the
-number of servers and the fixed positive exponent $\varepsilon$.
-The last row allows exponential work.}
+\end{tabular*}
+\par\smallskip
+{\footnotesize\raggedright
+Here $m\ge2$ and $\eta,\varepsilon>0$ are fixed. Total communication
+counts all queries and replies across the servers. The constant in our
+query bound depends on both $m$ and $\varepsilon$.\par}
+\end{minipage}
 \end{center}
+
+Our starting point is a problem about deleting competitors. At each
+position, the eligible group with the highest score wins. A tie leaves
+the position unassigned. Deleting groups can change many winners.
+We construct binary weights on outcomes for which deleting any set of
+groups gives exactly the same weighted counts as rerunning the competition
+without them. Every outcome of nonzero weight loses few positions.
+These two properties let us apply the polynomial approach of
+Ragavan~\cite{Ragavan} with a polynomial-size query alphabet.
+
 \subsection{Results and models}
 All logarithms are to base two. Write $\F$ for the binary field. Addition
 of bit strings denotes coordinatewise XOR. For the main construction
@@ -167,42 +180,72 @@ full-threshold generation and evaluation with additive key length
 $O_m(\kappa+\log N)$.
 
 \subsection{Context and comparison}
+\paragraph{Private information retrieval.}
 Chor, Goldreich, Kushilevitz and Sudan introduced multi-server
-PIR~\cite{CGKS}. Beimel and Ishai~\cite[Corollary 2]{BI} give logarithmic
-queries with answers of order $N^{u/m+\eta}$ for fixed collusion threshold
-$u<m$ and $\eta>0$. At $u=m-1$ this exponent approaches one as $m$ grows.
-Our exponent may be any fixed positive constant, chosen independently
-of that ratio. The comparison is at logarithmic upload.
+PIR~\cite{CGKS}. \Cref{tab:pir} separates two objectives.
+For total communication, Ragavan~\cite[Theorem 1.1]{Ragavan} and
+Zyskind~\cite[Theorem 1.1]{ZPIR} obtain asymptotically smaller bounds
+than any fixed positive power of $N$. For logarithmic upload,
+Beimel and Ishai~\cite[Corollary 2]{BI} obtain an answer exponent
+$u/m+\eta$ for $u<m$ colluding servers. Setting $u=m-1$ gives the first
+row. Our construction decouples the answer exponent from this ratio.
 
-For total communication the picture is different. Ragavan~\cite{Ragavan}
-obtains $2^{O((\log\log N)^2)}$ bits for two servers. Zyskind~\cite{ZPIR}
-reports this asymptotic form for any fixed number of servers with full
-threshold. These bounds beat a fixed positive power of $N$ asymptotically.
-We adapt the shift identity and polynomial translation in
-\cite[Section 4]{Ragavan}. Our contribution to this approach is a design
-with few query labels obtained from weighted assignments to overlapping
-groups, together with a parameter choice that survives repeated server
-splitting. The upload lower bound in \cite[Theorem 11.9(3)]{Ragavan} for
-two-server linear reconstruction is
-$\Omega(\log^2 N/\log(2+B/\log N))$ in its stated small-answer range.
-In particular a single fixed constant in $q=O(\log N)$ cannot support
-$B=N^{o(1)}$ there.
+We adapt the shift identity and polynomial translation of
+\cite[Section 4]{Ragavan}. Our contribution is a design with few query
+labels obtained from weighted assignments to overlapping groups, and a
+choice of parameters that survives repeated server splitting.
+The dependence of the upload constant on the answer exponent is
+necessary in the two-server linear setting. In its stated small-answer
+range, \cite[Theorem 11.9(3)]{Ragavan} gives a per-server upload lower
+bound of $\Omega(\log^2 N/\log(2+B/\log N))$. Consequently, a fixed
+constant in $q=O(\log N)$ cannot support $B=N^{o(1)}$ in that setting.
 
-Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and
-Ishai developed function secret sharing~\cite{BGI} and a compact
-two-party tree~\cite{BGI2}. We use that tree with two choices of leaf
-function. The square-root grid for more parties and the dependence on the
-number of parties are central to the work of Goel, Wang and Wang~\cite{GWW}.
-Recent work also studies multiparty constructions under a range of
-assumptions~\cite{Shi}. For example, Zyskind~\cite{ZDPF} gives
-cube-root and fourth-root bounds in black-box group models under DDH and
-SXDH, respectively, for a constant number of parties. Cong, Orsini and
-Pohle~\cite{COP} obtain short keys from oblivious tensor evaluation under
-LWE with a distributed setup. These results address additional goals such
-as the cost of full-domain evaluation or generating keys without a dealer.
-Our two algorithms use a single dealer. Algorithm~1 trades a high degree
-of polynomial local work for shorter PRG-based keys. Algorithm~2 separates
-communication from local computation.
+\paragraph{Distributed point functions.}
+Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and Ishai
+developed function secret sharing~\cite{BGI} and the compact two-party
+tree~\cite{BGI2} that we use with two different leaf functions.
+\Cref{tab:dpf} compares full-threshold constructions. The dependence on
+the number of parties matters when reading the earlier results.
+Goel, Wang and Wang~\cite{GWW} and Shi et al.~\cite{Shi} address a growing
+number of parties. Our short-query family fixes $m$ and
+$\varepsilon$ before choosing the constants.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionof{table}{Full-threshold DPFs on a domain of size $N$.}\label{tab:dpf}
+\small
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcl@{}}
+\toprule
+Construction & Assumption & Bits per party & Scope\\
+\midrule
+Boyle et al.~\cite{BGI} & PRG & $O_m(\kappa\sqrt N)$ & Fixed $m$, bit output\\
+Goel et al.~\cite{GWW} & OWF & $O_\kappa(m^3 N^{1/2+\eta})$ & Expected size\\
+Shi et al.~\cite{Shi} & OWF & $\widetilde O_\kappa(\sqrt m\,N^{1/2+\eta})$ & Growing $m$\\
+Cong et al.~\cite{COP} & LWE & $O_\kappa(m\log^2 N)$ & Distributed setup\\
+\midrule
+\textbf{Algorithm 1} & PRG & $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ & Fixed $m,\varepsilon$\\
+\textbf{Algorithm 2} & PRG & $O(\log N+m\kappa)$ & Exponential work\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\footnotesize\raggedright
+$O_\kappa$ suppresses polynomial factors in the security parameter.
+The tilde also suppresses polylogarithmic factors. The parameters
+$\eta,\varepsilon>0$ are arbitrary constants. OWF denotes a one-way
+function and LWE denotes learning with errors. The PRG rows show the seed length $\kappa$ explicitly.\par}
+\end{minipage}
+\end{center}
+
+The LWE row uses the full-domain construction of Cong, Orsini and
+Pohle~\cite{COP} with $\lceil\log N\rceil$ rounds of distributed setup.
+In a black-box group model, Zyskind~\cite{ZDPF} obtains cube-root and
+fourth-root dependence on $N$ under DDH and SXDH, respectively, for
+constant $m$. Our algorithms both use a single dealer. Algorithm~1
+reduces the domain exponent at the cost of enumerating the query
+alphabet. Algorithm~2 permits exponential local work to give an
+additive bound on key length.
 
 \paragraph{Proof organization.}
 \Cref{sec:parity} constructs the weighted assignments.

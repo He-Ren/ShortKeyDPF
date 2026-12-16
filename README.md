@@ -1,4 +1,8 @@
-# Logarithmic Upload for Private Information Retrieval and Short Keys for Distributed Point Functions
+# ShortKeyDPF
+
+**From Logarithmic-Upload PIR to Full-Threshold Distributed Point Functions**
+
+Yiping Liu · Tsinghua University · <liu-yp23@mails.tsinghua.edu.cn>
 
 Read the [17-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
 
@@ -57,4 +61,4 @@ The logs come from a local replay with a prepared Lean/mathlib installation. The
 
 ## Attribution
 
-Humans set the research direction. AI developed the original ideas, did the calculations, wrote and ran the experiments, wrote the manuscript, and produced and checked the Lean proofs. Earlier results are attributed in the manuscript. The experimental implementations are for checking identities and small finite examples only.
+Yiping Liu set the research direction. The AI assistant, called GPT-6.3 Astra in this project, developed all original ideas, performed all calculations, wrote the experimental code, ran all experiments, drafted the manuscript, and wrote and checked the Lean proofs. Earlier results are attributed in the manuscript. The experimental implementations are for checking identities and small finite examples only.
