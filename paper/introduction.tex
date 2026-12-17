@@ -29,6 +29,7 @@ Beimel--Ishai~\cite{BI} & $O(\log N)$ & $O(N^{1-1/m+\eta})$ & $O(N^{1-1/m+\eta})
 \midrule
 Ragavan~\cite[Thm.~8.8]{Ragavan} & \multicolumn{2}{c}{combined bound} & $2^{O_m(J^{1+\lceil\log m\rceil})}$\\
 Zyskind~\cite[Thm.~1.1]{ZPIR} & \multicolumn{2}{c}{combined bound} & $2^{O_{m,\eta}(J^2)}$\\
+Zyskind~\cite[Thm.~1.1]{ZFast} & $2^{O_{m,\eta}(J^2)}$ & $2^{O_{m,\eta}(J^2)}$ & $2^{O_{m,\eta}(J^2)}$\\
 \textbf{Direct folding} (\cref{app:fold}) & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$\\
 \bottomrule
 \end{tabular*}
@@ -36,8 +37,8 @@ Zyskind~\cite[Thm.~1.1]{ZPIR} & \multicolumn{2}{c}{combined bound} & $2^{O_{m,\e
 {\footnotesize\raggedright
 All rows are one-round protocols for a replicated $N$-bit database.
 Here $J=\log_2(\log_2 N+2)$ and $m\ge 2$, $\eta,\varepsilon>0$ are fixed.
-The last row records a variant of the method in~\cite{ZPIR} for comparison.
-It makes no improvement to Zyskind's total bound.\par}
+With polynomial preprocessing, \cite{ZFast} gives $O_{m,\eta}(N^\eta)$ online time.
+The last row is a variant of~\cite{ZPIR} with the same total bound.\par}
 \end{minipage}
 \end{center}
 
@@ -160,7 +161,7 @@ bound with potentially exponential generation and evaluation.
 \end{theorem}
 
 \begin{corollary}[One-bit answers]\label{cor:pir}
-For either construction $j\in\{1,2\}$, a one-round computational PIR
+In the time model of each construction $j\in\{1,2\}$, a one-round PIR
 uses $m(L_j+1)$ bits in total, with the corresponding privacy bound on
 the queries.
 \end{corollary}
@@ -196,25 +197,28 @@ We adapt the shift identity and polynomial translation of
 \cite[Section 4]{Ragavan}. Our contribution is a design with few query
 labels obtained from weighted assignments to overlapping groups, and a
 choice of parameters that survives repeated server splitting.
-The dependence of the upload constant on the answer exponent is
-necessary in the two-server linear setting. In its stated small-answer
-range, \cite[Theorem 11.9(3)]{Ragavan} gives a per-server upload lower
-bound of $\Omega(\log^2 N/\log(2+B/\log N))$. Consequently, a fixed
-constant in $q=O(\log N)$ cannot support $B=N^{o(1)}$ in that setting.
+For fixed $m$, the upload constant must depend on the answer exponent.
+Group the servers into two nonempty sets. Each set hides the target and
+can concatenate its queries and answers. In the small-answer range of
+\cite[Theorem~11.9(3)]{Ragavan}, each group therefore needs expected upload
+$\Omega(\log^2 N/\log(2+mB/\log N))$. In particular, linear reconstruction
+with $B=N^{o(1)}$ precludes logarithmic upload.
 
 \paragraph{What changes with three servers?}
-With privacy against two servers, the first two rows of \cref{tab:pir}
-keep each query logarithmic and change the answer exponent from
-$2/3+\eta$ to $\varepsilon$. The last three rows instead minimize total
-communication. For $m=3$, the exponent of $J$ in
-Ragavan's tree construction~\cite[Theorem 8.8]{Ragavan} is three.
-The direct share-by-share reduction in \cref{app:fold} gives two,
-as does Zyskind~\cite{ZPIR}. Both use masked products, a homogenized
-row polynomial and successive insertions of servers. Zyskind also
-brings the server time down to $O_{m,\eta}(N^{1+\eta})$ for each fixed
-$\eta>0$. The direct expansion in the appendix has no such time bound.
-For the DPF compiler we use \cref{thm:pir}, since the bound on total
-communication alone does not put $2^q$ in $\poly(N)$.
+For privacy against two, \cref{thm:pir} reduces the answer exponent from
+$2/3+\eta$ to any fixed $\varepsilon>0$ at logarithmic upload.
+For total communication, Ragavan~\cite[Theorem~8.8]{Ragavan} gives a
+cubic exponent in $J$. Both Zyskind~\cite{ZPIR} and the direct variant
+in \cref{app:fold} give a quadratic exponent by successive insertions
+using masked products and a homogenized row polynomial. Zyskind also
+obtains $O_{m,\eta}(N^{1+\eta})$ server time.
+
+With polynomial preprocessing, Zyskind~\cite[Theorem~1.1]{ZFast} achieves
+$O_{m,\eta}(N^\eta)$ online time at the same asymptotic communication bound.
+The $O(\log N)$ bits in \cite[Section~6.2]{ZFast} address one table entry.
+The complete query in \cite[Section~5.3]{ZFast} supplies masks for many
+pairs of labels. Our DPF compiler enumerates all possible \emph{complete}
+queries, so it uses the logarithmic bound of \cref{thm:pir}.
 
 \paragraph{Distributed point functions.}
 Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and Ishai

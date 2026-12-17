@@ -69,9 +69,9 @@ Tsinghua University\par
 {\small 17 December 2026}
 \end{center}
 \begin{abstract}
-A short query can be worth more than a short transcript. In a reduction from
-private information retrieval (PIR) to distributed point functions (DPFs),
-a server may have to enumerate every possible query. We construct, for
+How small can replies to logarithmic-length queries be in private
+information retrieval (PIR) when all but one server may collude?
+We construct, for
 every fixed number $m\ge2$ of servers and fixed $\varepsilon>0$, a one-round
 binary linear PIR with perfect privacy against $m-1$ servers, $O_{m,\varepsilon}(\log N)$
 query bits and $O_{m,\varepsilon}(N^\varepsilon)$ answer bits per server for an
@@ -80,16 +80,16 @@ sets by strict score comparisons. Counting comparison cells modulo two gives
 consistent marginals, even though the winning sets themselves need not be
 consistent under deletion.
 
-We give two ways to share a point function using ordinary pseudorandom
-generators. A compiler on directed edges turns the PIR into a full-threshold
-DPF with $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ bits per key, where
+We construct full-threshold distributed point functions (DPFs) from
+pseudorandom generators. Our first construction enumerates the PIR query
+alphabet on each directed edge and uses $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ bits per key, where
 $\kappa$ is the seed length. For each fixed polynomial bound on $N$ in
 $\kappa$, it gives polynomial-time algorithms with $O(\kappa\log N)$-bit
 keys. A separate recursive construction achieves at most
 $5(\lceil\log_2 N\rceil+1+m\kappa)$ bits per key in a communication model
-allowing exponential local work. Both have perfect reconstruction and yield
-one-bit replies. We give finite security reductions and machine-checked
-proofs of the main results in Lean~4.
+allowing exponential local work. Both reconstruct perfectly and yield
+PIR with one-bit replies in their respective time models. We give finite
+security reductions and verify the main finite bounds in Lean~4.
 \end{abstract}
 \input{introduction}
 \input{parity}
@@ -103,7 +103,7 @@ proofs of the main results in Lean~4.
 \clearpage
 \input{references}
 \section*{AI disclosure}
-Yiping Liu set the research direction. The AI assistant, called
+Yiping Liu set the research direction. OpenAI Codex, called
 \mbox{\emph{GPT-6.3 Astra}} in this project, developed all original ideas
 in the paper, performed all calculations, wrote the experimental code,
 ran all experiments, and wrote and checked the Lean proofs. The assistant

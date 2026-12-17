@@ -5,10 +5,11 @@ Title:           From Logarithmic-Upload PIR to Full-Threshold Distributed Point
 Author:          Yiping Liu
 Pages:           21
 Page size:       595.276 x 841.89 pts (A4)
-File size:       526180 bytes
+File size:       529827 bytes
 PASS PDF title, author, affiliation, email and mailto link
 PASS introductory comparison tables on pages 1 and 4
-PASS 12 references used and declared, including Zys26b with date on page 21
+PASS 13 references used and declared, including Zys26b and Zys26c on page 21
 PASS Appendix A on direct folding starts on page 18
 PASS AI disclosure including GPT-6.3 Astra on page 21
-PASS matching text and 21/21 page renders from the two source directories
+PASS clean build of the 9-file TeX archive without shell escape, using main.tex
+PASS identical text and word coordinates in project and archive builds, 21/21 pages rendered
