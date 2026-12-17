@@ -3,10 +3,14 @@ Main file: paper/shortkeys.tex
 Compiler: pdfTeX 3.141592653-2.6-1.40.24 (TeX Live 2022)
 Title: Logarithmic-Query Information-Theoretic PIR and Short-Key Full-Threshold Distributed Point Functions from PRGs
 Author: Yiping Liu
-ORCID: 0009-0000-5127-7921
+Affiliation: Tsinghua University
+Date on title page: 17 December 2026
 Pages: 28
-File size: 589030 bytes
-PASS PDF author, title, keywords, email, ORCID and GitHub link targets
+File size: 612065 bytes
+PASS PDF title, author, email and repository links
+PASS title page without an ORCID line, a repository line in the byline or a printed keyword list
+PASS one unnumbered repository footnote on page 1 and three repository links in Section 7.1
+PASS Introduction starts on page 2 and the extracted text of pages 2-28 is unchanged in TeX Live 2022
 PASS five captioned tables, three diagrams and three protocol summaries
 PASS 17 bibliography items used and declared, with Hexagon landing pages
 PASS all 17 bibliography links in the PDF, including five ePrint landing pages
@@ -17,3 +21,12 @@ PASS identical extracted text and word coordinates in the two builds
 
 PASS Theorems 2, 4, 5 and Corollary 6 retain their numbers
 PASS Section 6 and Corollary 19 for FSS. Verification and experiments are in Section 7.
+PASS 20 cross-reference labels and their numbers on TeX Live 2022, 2024 and 2025
+PASS Definitions 1 and 3, Lemmas 7-14 and 16-18, Corollaries 6, 15 and 19, and Appendix A
+PASS Table 4 prints "Lemma 14 and Corollary 15"
+PASS local pdfTeX 1.40.24, 1.40.26 and 1.40.28 in restricted and no-shell-escape modes
+PASS 28 pages in each build, no warnings, overfull or underfull boxes in the final logs
+PASS all 208 internal PDF links resolve on TeX Live 2022, 2024 and 2025
+PASS eight links reach Corollary 6 on page 4, Lemma 8 on page 8 and Corollary 15 on page 14
+PASS the other 200 internal destinations and all 28 external link annotations are unchanged
+PASS all 28 pages render identically at 120 dpi before and after the anchor fix on each version
