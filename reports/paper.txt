@@ -4,13 +4,16 @@ Compiler: pdfTeX 3.141592653-2.6-1.40.24 (TeX Live 2022)
 Title: Logarithmic-Query Information-Theoretic PIR and Short-Key Full-Threshold Distributed Point Functions from PRGs
 Author: Yiping Liu
 ORCID: 0009-0000-5127-7921
-Pages: 25
-File size: 566302 bytes
+Pages: 28
+File size: 589030 bytes
 PASS PDF author, title, keywords, email, ORCID and GitHub link targets
 PASS five captioned tables, three diagrams and three protocol summaries
-PASS 13 bibliography items used and declared, with Hexagon landing pages
-PASS all 13 bibliography links in the PDF, including five ePrint landing pages
-PASS references in first-author order and AI disclosure on page 25
-PASS 25/25 pages rendered
-PASS clean compilation of nine TeX files via main.tex without shell escape
+PASS 17 bibliography items used and declared, with Hexagon landing pages
+PASS all 17 bibliography links in the PDF, including five ePrint landing pages
+PASS references in first-author order and AI disclosure on page 28
+PASS 28/28 pages rendered
+PASS clean compilation of ten TeX files via main.tex without shell escape
 PASS identical extracted text and word coordinates in the two builds
+
+PASS Theorems 2, 4, 5 and Corollary 6 retain their numbers
+PASS Section 6 and Corollary 19 for FSS. Verification and experiments are in Section 7.

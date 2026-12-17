@@ -226,9 +226,16 @@ pairs of labels. Our DPF compiler enumerates all possible \emph{complete}
 queries, so it uses the logarithmic bound of \cref{thm:pir}.
 
 \paragraph{Distributed point functions.}
-Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and Ishai
-developed function secret sharing~\cite{BGI} and the compact two-party
-tree~\cite{BGI2} that we use with two different leaf functions.
+A DPF~\cite{GI} is the point-function primitive of function secret
+sharing (FSS)~\cite{BGI}. It lets a client read a private database
+location by PIR or write to a hidden location, as in Riposte's anonymous
+messaging system~\cite{Riposte}. Related uses include private histogram
+aggregation in Poplar~\cite{Poplar} and private memory access in
+Floram~\cite{Floram}. Full threshold gives \emph{anytrust} privacy
+against passive collusion whenever at least one server is honest.
+Malicious-client checks require additional mechanisms.
+
+We use the two-party tree of~\cite{BGI2} with two different leaf functions.
 \Cref{tab:dpf} compares full-threshold constructions. Goel, Wang and Wang~\cite{GWW} and Shi et al.~\cite{Shi} address a growing
 number of parties. Our short-query family fixes $m$ and
 $\varepsilon$ before choosing the constants.
@@ -265,10 +272,19 @@ from~\cite[Table~1]{COP}. \Cref{tab:costs} counts rounds in their
 distributed protocol with block size $b=1$ and payload scaling~\cite[Sections~5.2--5.3]{COP}.
 For group-valued outputs with public parameters,
 Zyskind~\cite[Theorems~5.2 and~6.2]{ZDPF} obtains cube-root and fourth-root
-dependence on $N$ under DDH and SXDH, respectively, for constant $m$. Our algorithms both use a single dealer. Algorithm~1
-reduces the domain exponent at the cost of enumerating the query
-alphabet. Algorithm~2 permits exponential local work to give an
-additive bound on key length.
+dependence on $N$ under DDH and SXDH, respectively, for constant $m$.
+Yang and Shi~\cite[Theorem~4.5]{YS} obtain a sixth-root exponent under
+SXDH for pairings with iterated target-group multiplication in $\mathrm{NC}^1$.
+Their scheme uses public parameters, returns a group encoding and allows
+negligible full-domain correctness error.
+
+Both our constructions use a single dealer and only a PRG (Minicrypt),
+avoiding LWE and bilinear groups. For fixed $m\ge3$ the earlier
+PRG- and OWF-based bounds in \cref{tab:dpf} have domain exponent at
+least $1/2$. No general lower bound is implied. Algorithm~1 has large
+constants and enumerates a query table. Algorithm~2 can take exponential
+local work. Our results establish theoretical feasibility, with
+applications to comparisons and ranges in \cref{sec:fss}.
 
 \paragraph{Generation and evaluation costs.}
 The time comparison in \cref{tab:costs} counts the operations in each
@@ -295,8 +311,8 @@ Construction & Generation & Evaluation\\
 \cite[Thm.~A.11]{Shi} & $a_0$ base generations & $a_0D_{\rm base}$ base point calls in the displayed sum\\
 \cite[Fig.~9]{COP} & Distributed protocol, $\lceil\log N\rceil$ broadcast rounds & Full evaluation, at least $N$ output writes\\
 \midrule
-Algorithm~1 & $2m(m-1)(q+1)$ calls & $2(m-1)(2^{q+1}-1)$ calls per point\\
-Algorithm~2 & Up to $2^{s+t}$ collision checks & Up to $2^s$ candidates and $(m-2)2^{2\kappa}$ inner terms\\
+\textbf{Algorithm~1} & $2m(m-1)(q+1)$ calls & $2(m-1)(2^{q+1}-1)$ calls per point\\
+\textbf{Algorithm~2} & Up to $2^{s+t}$ collision checks & Up to $2^s$ candidates and $(m-2)2^{2\kappa}$ inner terms\\
 \bottomrule
 \end{tabularx}
 \par\smallskip

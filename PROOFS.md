@@ -33,14 +33,35 @@ Numbering follows [the manuscript](paper/shortkeys.pdf). In the formalization, d
 | Lemma 18 | [Hybrid](lean/Hybrid.lean), [Security](lean/Security.lean), CoinsProof.joint_bound and security | Two central tests, four per link, resampling, and an additional loss of 2^(1−κ) after repair |
 | Operation counts | [EdgeWork](lean/EdgeWork.lean), run_setup, serialized, serialized_full, run_fullEndpoint, dealer_calls, local_calls and full_calls, [RootWork](lean/RootWork.lean), raw_calls, repair_pairs, weights_eval and full_sweep | Counts for specified direct implementations, including equality to the mathematical evaluations |
 
+## Section 6 · Comparisons, ranges, sparse functions and bins
+
+The prefix reduction is due to Boyle, Gilboa and Ishai (2015), Lemma 1. Corollary 19 keeps the individual prefix widths, uses a fixed schedule including zero payloads and treats a closed right endpoint without an overflowing increment.
+
+| File | Checked facts | Premises and scope |
+|---|---|---|
+| [PrefixFSS](lean/PrefixFSS.lean) | prefix_sum, dcf_correct, interval_correct, mpf_correct and bins_correct | High bits are integer quotients by powers of two. At each width the low bit of the high prefix controls the payload. For every input, tape and finite party type, point reconstruction implies vector reconstruction over $\mathbb F_2^\ell$. Bins require strictly ordered cuts and shares that sum to the last value. |
+| [FSSWork](lean/FSSWork.lean) | dcf_work, interval_work, mpf_work and bins_work | A list of point requests drives generation and local evaluation. The counts are $n, 2n+1, t, tn$. For a fixed-width injective key encoding and $S=\sum_{i=1}^n L(i)$ the lengths are $S, 2S+L(n), tL(n), tS+\ell$. The last term includes the separate constant. In-memory keys stay typed. |
+| [FSSLength](lean/FSSLength.lean) | triangle, pack_length, geometric, cap, edge_bound, available and root_bound | For $n\le rk$ the sum of the answer widths is at most $2Ck(2^r-1)$. The polynomial domain cap gives $nC\kappa$. The theorem available uses EdgeResult.full to choose verified bit instances at all widths. The vector multiplier is an arithmetic parameter. root_bound uses Budget.vector_budget. |
+| [FSSHybrid](lean/FSSHybrid.lean) | embed_range, cut, hybrid, coupling, repaired, hybrid_uniform and repaired_uniform | A product of finite independent tapes is measured by rational acceptance probabilities. At a cut the reduction simulates the prefix in the second world and the suffix in the first. The assumed bounds are for these single-component tests. The repaired theorem adds the two sums of bad-event probabilities to the hybrid bound on raw views. |
+
+The code separates functional correctness, encoding length and the probability experiment. The paper supplies the maps from the concrete protocols to these interfaces, the PRG bounds for the vector extensions and the uniform-marginal argument for the bin constant. The generic hybrid proof does not require an efficient sampler for repaired packets. The interpretation of efficient tests uses the paper's algorithm for raw fingerprints.
+
+## Finite cost models
+
+* [PIRWork](lean/PIRWork.lean) counts the padded cover search, parity table and subset butterflies. It tabulates one vector per query, verifies membership and counts the $2^q\le (2^n)^C$ rows and $m2^q$ public cache entries. The same tabulation has $2^n$ rows on full addresses. Per-row arithmetic and the implementation of conditional expectation are outside these index counts.
+* The adaptive programs of [EdgeWork](lean/EdgeWork.lean) record $2m(m-1)(q+1)$ long calls for generation and $2(m-1)(2^{q+1}-1)$ for full traversal by one party. [PIRWork.run_spec and batch_calls](lean/PIRWork.lean) implement each long call with exactly $1+\lceil B/(\kappa+2)\rceil$ base calls, reusing the expanded block. They prove equality of the interpreted result as well as the call count.
+* [RootCost](lean/RootCost.lean) counts generator calls and Horner multiply-adds for an exhaustive scan, with duplicate records retained. Let $S=2^s$, $Q=2^t$ and $P=2(n+d\kappa)$ in Section 5. The dealer counts are $((S+1)P,(2SQ+1)T)$ and the decoder counts are $(SP,ST)$. The first party then uses $n$ more calls. Each later party uses at most $2^\kappa n+d2^{2\kappa}\kappa$ more calls. The results scan_matches, vector_build and vector_extra cover correct recovery, the reduced support and long-leaf overhead. These are schedules of selected operations, with no claim about all machine instructions.
+* [FSSWork](lean/FSSWork.lean) counts point operations independently of the point implementation. [FoldCost](lean/FoldCost.lean) handles the supplementary schedule below.
+
 ## Appendix A · Information-theoretic PIR by direct folding
 
-The main family's logarithmic upload and the supplementary protocol's quasi-polylogarithmic total communication are different guarantees. The main theorem does not depend on these two extra modules.
+The main family's logarithmic upload and the supplementary protocol's quasi-polylogarithmic total communication are different guarantees. The main theorem does not depend on the supplementary modules.
 
 * [PIRPrivacy](lean/PIRPrivacy.lean) proves full_threshold_privacy and full_threshold_counts for any fixed valid sequence of mask updates, followed by the degree recurrences. In this file Party m has m+1 servers. The query_size and communication_quasipolylog lemmas assume a TableSchedule and numerical bounds on the schedule and support sizes.
 * [PIRRow](lean/PIRRow.lean) proves fold_from_words assuming a finite-field encoding and projection, a polynomial translation identity and degree bounds. This covers the local equality even when the packed field element is zero.
 * PIRPrivacy.dictionary_correct takes the input representation, local separation identities and support bound as hypotheses. It uses a dictionary of ordered coordinate lists, which gives a coarser communication bound than the canonical support tuples in the text.
-* The external row-polynomial theorem, the derivation of the global expression with its degree and schedule invariants, linearity in the database and the exact three-server label count are justified mathematically in the appendix or its references. The Lean components do not constitute an unconditional end-to-end proof for this variant.
+* [FoldCost](lean/FoldCost.lean) constructs the ordered pair and mask schedule. Theorems upload_exact, upload_bound, three_widths, answer_length, slots_length and communication count the actual query bits and the smaller tuple dictionary in equation (23). Theorem slots_correct requires an input representation, valid projected identities and a canonical prefix of small supports for every compiled term.
+* The external row-polynomial theorem, the derivation of the global expression with its degree and schedule invariants, and linearity in the database are justified mathematically in the appendix or its references. The Lean components do not constitute an unconditional end-to-end proof for this variant.
 
 ## Interpreting the reductions
 
@@ -48,7 +69,7 @@ For Algorithm 1, [EdgeFinal](lean/EdgeFinal.lean) and [EdgePaper](lean/EdgePaper
 
 For Algorithm 2, [RootPaper](lean/RootPaper.lean) defines the adversary on lists of transmitted packets, including their order. Its wire_advantage uses CoinsProof.Bounds from [Security](lean/Security.lean). The reduction sees one endpoint at a time and can pass the adversary an unrepaired fingerprint of the common word. The proof bounds the change caused by repair. There is no inverse-fingerprint computation inside the PRG test.
 
-The two [audit](lean/Audit.lean) [modules](lean/AuditExtended.lean) request dependencies of the named results using Lean's print-axioms command. The clean replay compiled 64 modules with warnings treated as errors and checked 288 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
+The [main audit](lean/Audit.lean), [extended audit](lean/AuditExtended.lean) and the seven additional modules above request dependencies using Lean's print-axioms command. The clean replay compiled 71 modules with warnings treated as errors and checked 349 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
 
 ## Definition review
 
@@ -71,7 +92,7 @@ The review below follows the definitions behind the theorem names. It is a manua
 
 * [EdgeWork](lean/EdgeWork.lean) represents an oracle call by the indexed constructor ask. The run lemmas compare the generated program with the mathematical evaluator. The original count is $2(m-1)2^q(q+1)$. The full-tree program proves $2(m-1)(2^{q+1}-1)$ and equality after parsing. Caching public response vectors is a paper observation.
 * [Budget.key_exact](lean/Budget.lean) gives $2n+(4m-1)\kappa+2\lceil\log_2(T+1)\rceil+2$. Budget.vector_budget proves the arithmetic bound after adding the vector correction length. The vector protocol's security proof is in Section 5.4. The executable small cases are tested separately.
-* [The declaration audit](tools/audit_all.py) iterates over the compiled module data and traverses dependencies of all 2,535 safe declarations, including 1,374 theorem declarations. The 2,131 unsafe compiler entries are outside the kernel's safe proof language. They include generated specializations of standard operations. Every safe root is checked transitively. No custom axiom or sorryAx occurred. The only observed axioms were propext, Classical.choice and Quot.sound. The source scan in [verify.py](tools/verify.py) also rejects explicit unsafe code, placeholders and native_decide in the project modules.
+* [The declaration audit](tools/audit_all.py) iterates over the compiled module data and traverses dependencies of all 2,993 safe declarations, including 1,617 theorem declarations. The 2,490 unsafe compiler entries are outside the kernel's safe proof language. They include generated specializations of standard operations. Every safe root is checked transitively. No custom axiom or sorryAx occurred. The only observed axioms were propext, Classical.choice and Quot.sound. The source scan in [verify.py](tools/verify.py) also rejects explicit unsafe code, placeholders and native_decide in the project modules.
 * This checks the project against the installed Lean kernel and mathlib. The interpretive review cannot exclude every possible modeling error. Appendix A has the hypotheses listed above. Machine runtime, executable sampling, computational hardness and the Python interpreter remain outside the proof.
 
 ## What the code does and does not certify
@@ -91,5 +112,6 @@ The proofs are finite. They include the parameter quantifiers and reductions use
 | [check_dpf_end_to_end.py](experiments/check_dpf_end_to_end.py) | Exhaustive tiny root tapes, repaired words and retrieval checks |
 | [check_pir_row_fold.py](experiments/check_pir_row_fold.py) | Direct folding example, finite row identities and a separate three-server query privacy enumeration |
 | [check_extensions.py](experiments/check_extensions.py) | Path and full-tree equality, call counts, repaired vector fingerprints, and nested vector recovery for two through four parties |
+| [check_prefix_fss.py](experiments/check_prefix_fss.py) | Three-party reference tables for all 13,640 comparisons and 194,060 closed intervals with address widths one through five and payload widths one and three |
 
-[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. The nine tests are counted separately from this helper. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.
+[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. The ten tests are counted separately from this helper. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.

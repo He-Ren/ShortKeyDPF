@@ -22,5 +22,7 @@ roots = [
   "RootWork", "Security", "ShiftBellman", "ShiftCone", "ShiftDelta",
   "ShiftMajority", "ShiftPIR", "ShiftSparse", "ShiftWitness", "Short",
   "Single", "Split", "TieBound", "Totals", "Tree",
-  "VectorSecurity", "VectorTree", "PIRPrivacy", "PIRRow"
+  "VectorSecurity", "VectorTree", "PIRPrivacy", "PIRRow",
+  "PrefixFSS", "FSSHybrid", "FSSLength", "FSSWork",
+  "PIRWork", "RootCost", "FoldCost"
 ]

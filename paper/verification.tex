@@ -4,8 +4,8 @@
 The \href{\artifacturl}{ShortKeyDPF repository} contains the
 \href{\artifacturl/tree/main/lean}{Lean~4 proofs} and
 \href{\artifacturl/tree/main/experiments}{experimental code}. Its replay script uses Lean 4.19.0 and the
-matching mathlib release. It checks 288 named axiom reports and traces
-the dependencies of every safe declaration in all 64 project modules.
+matching mathlib release. It checks 349 named axiom reports and traces
+the dependencies of every safe declaration in all 71 project modules.
 The proof is organized around the quantifiers in \eqref{eq:short}.
 Constants are chosen before the address length. The witness used by the
 main existence theorem is built from the coverage proof and the finite
@@ -37,6 +37,35 @@ collision search. Its cached evaluation proves equality with the
 recursive output. With the initial table $w_0$ given, a full sweep for
 the last party uses $d\,2^{2\kappa}$ inner-product summands. Stopping at
 an earlier party cannot increase this count.
+
+\paragraph{Finite loop bounds.}
+In the cover search, visiting every candidate at every draw and
+scanning all pairs, even those rejected by the majority test, visits
+$sD_0n\,2^s\binom ng$ pairs. With $h$ incidences, the parity table
+has $2^{s+h}$ entries and its subset transform uses $h2^{s+h-1}$
+XORs for $h\ge1$. \code{PIRWork} checks these index counts.
+A split needs $2^q$ rows, each returning all answer coordinates.
+The cache of public vectors has $m2^q$ entries. The same tabulation
+at width $n$ visits $N$ inputs in a direct one-bit PIR response.
+\code{PIRWork.run\_spec} interprets each adaptive long-generator
+program using base expansions and proves the factor $R_B+1$.
+
+For a concrete full scan in Algorithm~2, put $P=2(n+d\kappa)$,
+$S=2^s$ and $Q=2^t$, using \eqref{eq:common-length} and
+\eqref{eq:field-width}. Count generator calls and Horner steps
+separately. A Horner step multiplies the accumulator by the field
+point and adds one bit, starting from zero. The dealer builds the
+table once, retaining repeated words, and generates the actual word
+separately. Hashing both words at each of the $SQ$ pairs and the
+chosen word once more costs $(S+1)P$ generator calls and $(2SQ+1)T$
+Horner steps. Decoding by a full scan costs $SP$ calls and $ST$
+steps. Party zero then uses $n$ calls. Any other party uses at most
+$2^\kappa n+d2^{2\kappa}\kappa$ additional calls, including $w_0$.
+\code{RootCost} checks these counts. With separate vector corrections
+the candidate table has $2^{s-1}$ records. A long leaf adds $2R_\ell$
+calls for the actual outer mask and $2^\kappa R_\ell$ for a full
+initial weight table. These counts exclude memory access and ordinary
+bit arithmetic.
 
 \begin{table}[tbp]
 \centering\small
@@ -82,14 +111,29 @@ multiplicity. The PRG hypotheses bound the gaps of the tests
 constructed by the reductions. In particular the
 reduction is meaningful for computationally bounded observers.
 
+\paragraph{Comparisons and ranges.}
+For \cref{sec:fss}, \code{PrefixFSS} proves the prefix identity and
+reconstruction of comparisons, closed intervals, sparse sums and bins
+for any correct vector DPF. \code{FSSWork} checks the task lists,
+their point calls and the packet lengths. \code{FSSLength.available}
+selects verified bit schemes for all widths and bounds the sum using
+groups of $k$ widths. \code{FSSLength.root\_bound} treats the separate
+correction as an extra bit count. \code{FSSHybrid.cut} identifies each
+hybrid step with a single challenge. \code{FSSHybrid.repaired} bounds
+the two couplings and the intervening hybrid for independent finite
+tapes, given single-component bounds for the embedded tests.
+
 \paragraph{Boundary of the formalization.}
 The kernel checks finite mathematical statements. The arbitrary-length
 theorem \code{Paper.short\_at} is for PIR. The bundled DPF theorem
 \code{EdgeResult.full} uses $2^n$ addresses, with zero padding to cover
 other lengths in the text. For \cref{sec:vector},
 \code{Budget.vector\_budget} verifies the length inequality.
-The vector extension's security proof and the reuse of public vectors
-across outgoing edges are paper arguments. The claims about
+The security proofs for vector extensions, the reuse of public vectors,
+the conversion of each concrete DPF to the generic FSS interfaces and
+the privacy of the additive constant in the bin construction are paper
+arguments. The Lean proof of bin reconstruction takes a correct sharing
+of that constant as input. The claims about
 polynomial time follow from the algorithms and counts in the text,
 under the usual implementation of finite arrays, binary integers and
 field arithmetic. The proof uses finite bijections for some encodings.
@@ -173,6 +217,14 @@ payloads, and the same party counts, the separate vector experiment
 checked $2{,}515{,}968$ outputs over every target, root tape, payload
 and evaluation point. It deliberately began at the colliding field
 point zero to exercise repair.
+
+\paragraph{Prefixes and intervals.}
+For three parties, $1\le n\le5$ and $\ell\in\{1,3\}$, a test uses
+XOR-shared tables as a reference DPF. It enumerates all inputs,
+payloads, thresholds and ordered endpoint pairs $a\le b$. The
+$13{,}640$ comparisons and $194{,}060$ closed intervals all reconstructed
+correctly, including zero payloads and the maximal endpoint.
+This tests the composition independently of either compressed DPF.
 
 \subsection{Open questions}
 \paragraph{Explicit covers.}

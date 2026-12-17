@@ -4,43 +4,47 @@ PASS Lift
 PASS Fingerprint
 PASS LiftBinomial
 PASS LiftBounds
-PASS Mean
 PASS Nested
+PASS Mean
 PASS Budget
 PASS Bridge
 PASS Coins
-PASS PIRPrivacy
-PASS CompressedGame
 PASS Edge
-PASS Normalize
-PASS PIRRow
+PASS CompressedGame
+PASS FSSHybrid
 PASS LiftEdge
+PASS PIRPrivacy
+PASS Normalize
 PASS EdgeIdeal
-PASS Recoin
-PASS Tree
-PASS ShiftPIR
+PASS FoldCost
+PASS PIRRow
 PASS EdgeChallenge
+PASS PrefixFSS
+PASS Recoin
+PASS FSSWork
+PASS ShiftPIR
+PASS Tree
+PASS LiftShift
 PASS Compressed
 PASS Leaf
 PASS Final
-PASS LiftShift
 PASS RootWork
 PASS ShiftMajority
+PASS EdgePrivacy
 PASS ShiftWitness
 PASS Split
-PASS Cells
 PASS LiftCover
-PASS EdgePrivacy
+PASS Cells
 PASS LiftData
 PASS Owners
 PASS PRG
 PASS ShiftDelta
-PASS TieBound
 PASS Focus
 PASS LiftFamily
+PASS TieBound
+PASS LiftDomain
 PASS Mix
 PASS Parity
-PASS LiftDomain
 PASS ShiftSparse
 PASS Single
 PASS Totals
@@ -49,8 +53,8 @@ PASS VectorTree
 PASS Security
 PASS ShiftBellman
 PASS VectorSecurity
-PASS RootPaper
 PASS EdgeVector
+PASS RootPaper
 PASS Audit
 PASS EdgeFinal
 PASS EdgePaper
@@ -61,7 +65,10 @@ PASS EdgeRetrieve
 PASS LiftPoly
 PASS EdgeResult
 PASS EdgeStretch
+PASS FSSLength
 PASS EdgeWork
+PASS PIRWork
+PASS RootCost
 PASS AuditExtended
 'NestedBridge.tape_length' depends on axioms: [propext]
 'NestedBridge.inner_full' depends on axioms: [propext]
@@ -351,9 +358,70 @@ PASS AuditExtended
 'LiftPIR.choose_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LiftPIR.Cover.count_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paper.short_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-CLOSURE 64 modules, 2535 safe declarations, 1374 theorem declarations, 2131 unsafe compiler entries excluded, axioms [propext,
+'FSSHybrid.embed_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.Repair.change_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.hybrid_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSHybrid.repaired_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.pack_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSLength.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSWork.dcf_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSWork.interval_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSWork.mpf_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FSSWork.bins_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.plan_length' depends on axioms: [propext, Quot.sound]
+'FoldCost.table_length' depends on axioms: [propext, Quot.sound]
+'FoldCost.grow_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.query_widths' depends on axioms: [propext, Quot.sound]
+'FoldCost.upload_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.upload_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.answer_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.slots_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.slots_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.communication' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldCost.repeat_width' depends on axioms: [propext, Quot.sound]
+'FoldCost.three_widths' depends on axioms: [propext, Quot.sound]
+'PIRWork.cover_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.parity_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.parity_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.tabulate_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.table_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.weight_cache' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.expand_spec' depends on axioms: [propext]
+'PIRWork.run_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PIRWork.batch_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixFSS.prefix_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixFSS.dcf_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixFSS.interval_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixFSS.mpf_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixFSS.bins_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.horner_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.build_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.dealer_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.scan_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.scan_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.path_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.outer_depth' depends on axioms: [propext, Quot.sound]
+'RootCost.inner_depth' depends on axioms: [propext, Quot.sound]
+'RootCost.init_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.deepest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.eval_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.eval_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.blocks_cost' depends on axioms: [propext]
+'RootCost.vector_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootCost.vector_build' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLOSURE 71 modules, 2993 safe declarations, 1617 theorem declarations, 2490 unsafe compiler entries excluded, axioms [propext,
  Quot.sound,
  Classical.choice]
-Lean source fingerprint (normalized UTF-8): c43dd34c17c7f27a5ae7a86e7ba6b3bfbfab37dfed72ee99cbce6fefadc1eebb
-PASS 64 modules, 288 axiom reports
+Lean source fingerprint (normalized UTF-8): a882b5fe1a011eb764ced28ba6e01a3a5dd1dd2633c2bf12f363bdd21a94dd42
+PASS 71 modules, 349 axiom reports
 Axioms observed: Classical.choice, Quot.sound, propext

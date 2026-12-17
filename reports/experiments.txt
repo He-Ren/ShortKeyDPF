@@ -7,7 +7,7 @@ PASS groups=5 positions=10 events=1419857 negative_cycles=28345 cells=4312 tied=
 == check_owner_pir.py ==
 PASS m=3 w=6 cells=94 cells_with_ties=50 marginals=12 F_terms=17 answer_degree=2<=2 query_bits=124 answer_bits=21 PIR_trials=64
 PASS m=5 w=10 cells=4312 cells_with_ties=3735 marginals=80 F_terms=1195 answer_degree=3<=3 query_bits=400 answer_bits=1081 PIR_trials=64
-All checks passed in 0.754s.
+All checks passed in 0.734s.
 == check_vector_dpf.py ==
 Compact two-server PIR: w=6, q=48, B=22, 396 checks OK
 Compact two-server PIR: w=10, q=80, B=176, 396 checks OK
@@ -48,4 +48,6 @@ PASS m=3 q=12 endpoints=4 paths=16384 separate=212992 shared=32764
 PASS m=3 k=2 n=2 field_bits=18 fingerprint_input=17 bodies=704 repairs=704 lengths=2,5 vector_outputs=147456
 PASS m=4 q=12 endpoints=6 paths=24576 separate=319488 shared=49146
 PASS m=4 k=2 n=2 field_bits=22 fingerprint_input=26 bodies=11264 repairs=11264 lengths=2,5 vector_outputs=2359296
-PASS 9 experiment programs
+== check_prefix_fss.py ==
+PASS prefix FSS m=3 n=1..5 ell=1,3 comparisons=13640 intervals=194060
+PASS 10 experiment programs

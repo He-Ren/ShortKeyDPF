@@ -171,8 +171,12 @@ takes superpolynomial time in $N$. With the short queries of
 \code{PIRPrivacy} proves the joint query coupling for every fixed schedule,
 the degree recurrences, and reconstruction and size bounds given the
 corresponding representation, local identities, support limits and
-schedule bounds. It uses a larger dictionary of ordered coordinate lists.
-\code{PIRRow.fold\_from\_words} verifies the field identity given the
+schedule bounds. Its original dictionary uses ordered coordinate lists.
+\code{FoldCost} constructs the fixed schedule and counts the actual
+query bits, including the exact three-server formula above. It proves
+\eqref{eq:direct-size} for the tuple dictionary and verifies decoding
+given the representation, projected identities and canonical small
+support blocks. \code{PIRRow.fold\_from\_words} verifies the field identity given the
 translation identity, degree bounds, encoding and projection. The
 existence of the row polynomial and the assembly of a valid global
 expansion are outside these Lean results. The accompanying test checks

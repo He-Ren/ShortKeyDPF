@@ -1,0 +1,162 @@
+\FloatBarrier
+\section{From points to comparisons and ranges}\label{sec:fss}
+
+A function secret sharing (FSS) scheme for a family of functions gives
+each party a key. At a public input $x$, the local outputs sum to the
+value of the hidden function. Here the output space is $\F^\ell$,
+$\ell\ge 1$, and the privacy game of \cref{def:dpf} compares any two
+descriptions with the same public parameters. The coalition sees the
+entire tuple of its keys. We use the black-box prefix decomposition
+of Boyle, Gilboa and Ishai~\cite[Lemma~1]{BGI}. Keeping the \emph{actual}
+domain of each prefix saves a factor of $n$ on the answer term of
+Algorithm~1.
+
+\subsection{A fixed schedule of point functions}
+Let $N=2^n$, $n\ge 1$, and order bit strings as unsigned integers with
+the most significant bit first. A distributed comparison function (DCF)
+shares $D_{a,\beta}(x)=\beta\Ind{x<a}$ for a secret $n$-bit threshold
+$a$ and a secret vector $\beta$. Write $x_{\le i}$ for the first $i$
+bits and $a_{<i}$ for the first $i-1$. At width $i$, let $L(i)$ be
+the per-party length of a DPF packet and $A(i)$ its two-message
+advantage bound for the induced tests described below. These parameters
+include the payload width and the fixed missing party $h$.
+
+\begin{corollary}[Prefix sharing]\label{cor:prefix}
+One dealer invocation suffices to share a comparison with perfect
+reconstruction and full-threshold privacy. With independent tapes,
+the per-party length $L_D$ and advantage bound $A_D$ are
+\[
+   L_D=\sum_{i=1}^n L(i),\qquad
+   \Adv_D\le A_D:=\sum_{i=1}^n A(i).
+\]
+Sharing $\beta\Ind{a\le x\le b}$ for $a\le b$ takes $2L_D+L(n)$
+bits per party and has advantage at most $2A_D+A(n)$.
+\end{corollary}
+
+\begin{proof}
+At each width $i$ generate a point key for
+$(a_{<i}\Vert 0,a_i\beta)$, including when the payload is zero.
+Concatenate the keys in decreasing width, with public block boundaries.
+Party $p$ evaluates block $i$ at $x_{\le i}$ and XORs its $n$ results.
+The reconstructed value is
+\[
+  \sum_{i=1}^n a_i\beta\,\Ind{x_{\le i}=a_{<i}\Vert 0}
+     = \beta\Ind{x<a}.
+\]
+Only the first differing bit can contribute, and it contributes precisely
+when the bit of $x$ is zero and the bit of $a$ is one. Equal strings give
+zero. For instance, for $a=1010$ the active prefixes are $0$ and $100$,
+which partition the integers from $0$ through $9$.
+
+Write $P_{b,\beta}(x)=\beta\Ind{x=b}$. For an inclusive range use
+three independent sharings and add the local evaluations of
+\[
+         D_{a,\beta}(x)+D_{b,\beta}(x)+P_{b,\beta}(x).
+\]
+Below $a$ the two comparisons cancel. The point includes the right
+endpoint even for $a=b$ or $b=N-1$. No test for a special endpoint
+changes the number of packets.
+
+For privacy, fix the two descriptions and the adversary's state.
+Order all the component points, including the endpoint for an interval.
+Switch one component at a time. At position $i$ the induced test samples
+the switched prefix in the second world and the unswitched suffix in
+the first, inserts the challenge view, and restores the public party and
+packet order. The other tapes are independent of the challenge.
+Thus the joint gap is bounded by the sum of the component gaps.
+Averaging over the initial state preserves uniform bounds. For
+Algorithm~2 the switches take place \emph{before} repair, as detailed
+below. This qualification keeps the induced tests efficient.
+\end{proof}
+
+\subsection{Finite bounds for the two constructions}
+Let $H=n(n+1)/2$. Use common upper bounds on generator gaps for all
+component tests, including the surrounding simulations. All advantage
+bounds can also be capped at one.
+
+\paragraph{Directed edges.}
+Choose one $k\ge1$ and the same $C=C(m,k)$ in \cref{thm:pir} for all
+widths. Write $q_i,B_i$ for the resulting lengths, so $q_i\le Ci$ and
+$B_i^k\le C2^i$. For vectors, replace each coefficient of $\beta c_p$
+in \eqref{eq:shares} by an $\ell$-bit block. Use independent uniform
+vector pads and contract the $B_i$ blocks against the same binary
+response. Translation of one incident pad still couples an entire row.
+A single endpoint hybrid masks the whole $\ell B_i$-bit leaf. Thus
+with $\delta_i$ bounding the corresponding long-generator tests,
+\begin{align*}
+ L(i)&=2(m-1)\bigl(\kappa+q_i(\kappa+2)+\ell B_i\bigr),&
+ A(i)&=4(m-1)(q_i+1)\delta_i .
+\end{align*}
+For a common long-generator bound $\delta$, $A_D\le
+4(m-1)(CH+n)\delta$. For a common base-generator gap $\eta$,
+one may instead put
+$\delta_i=(1+\lceil\ell B_i/(\kappa+2)\rceil)\eta$
+by \cref{cor:stretch}. The exact packet sum satisfies
+\begin{equation}\label{eq:dcf-edge}
+ L_D\le 2(m-1)\left(n\kappa+C(\kappa+2)H+
+                  2\ell Ck(2^{\lceil n/k\rceil}-1)\right).
+\end{equation}
+Indeed, for $jk<i\le (j+1)k$ one has $B_i\le C2^{j+1}$.
+Summing blocks of at most $k$ terms gives the geometric term.
+Equivalently, $\sum_{i=1}^n2^{\varepsilon i}\le
+N^\varepsilon/(1-2^{-\varepsilon})$. Taking $1/k\le\varepsilon$ gives
+$O_{m,\varepsilon}(\kappa\log^2 N+\ell N^\varepsilon)$ bits.
+If $N\le\kappa^c$ and $k\ge\max(1,c)$, each $B_i\le C\kappa$.
+The last term inside the parentheses in \eqref{eq:dcf-edge} can then
+be replaced by $\ell C\kappa n$. For one-bit payloads the two bounds
+are $O_{m,\varepsilon}(\kappa\log^2 N+N^\varepsilon)$ and
+$O_{m,c}(\kappa\log^2 N)$, respectively. The same orders hold for
+closed intervals. Polynomial time here uses the fixed domain cap.
+
+\paragraph{Recursive sharing.}
+Let $d=m-2$, $p=\min(d,h)$ and
+$T_i=(i+d\kappa)(\kappa+2)+d+1$.
+Use the scalar encoding for $\ell=1$ and the separate vector
+correction of \cref{sec:vector} otherwise. Put $u=0$ for $\ell=1$
+and $u=\ell$ otherwise. Write $\rho=0$ for $\ell\le\kappa$ and
+$\rho=\lceil\ell/(\kappa+2)\rceil$ otherwise. For base gap $\delta$,
+\begin{align*}
+ L(i)&=2i+(4m-1)\kappa+2\lceil\log(T_i+1)\rceil+2+u,\\
+ A(i)&=(2i+4p\kappa+2\rho)\delta+2^{1-\kappa},\\
+ L_D&\le 5\bigl(H+n(1+m\kappa)\bigr)+nu,\\
+ A_D&=\bigl(2H+4np\kappa+2n\rho\bigr)\delta+n2^{1-\kappa}.
+\end{align*}
+Both comparisons and ranges use $O(\log^2 N+(m\kappa+\ell)\log N)$
+bits per party, or $O(\log^2 N+m\kappa\log N)$ for one bit.
+
+Generating the surrounding \emph{repaired} packets could take exponential
+time. In each world couple the whole tuple to its unrepaired version
+using the same tapes. Each component changes with probability at most
+$2^{-\kappa}$ by \cref{lem:repair}. For $r$ point instances the two
+couplings together cost at most $r2^{1-\kappa}$, already included in
+the sum of the $A(i)$. In between, the reduction samples only raw trees
+and initial fingerprints and uses \cref{lem:links} on the designated
+component. No decoding, repair or collision search is needed by the
+reduction. The computational interpretation assumes polynomially many
+components of polynomial description length in $\kappa$ and the field
+arithmetic of \cref{sec:recursion}. Local work can still be exponential.
+
+\subsection{Sparse functions and bins}
+Fix a public budget $t$. A sum of $t$ independent point sharings
+represents a $t$-sparse multipoint function with $tL(n)$ bits per party
+and advantage at most $tA(n)$. Pad unused slots with zero payloads.
+For strictly increasing secret cuts $a_1,\ldots,a_t$ and secret values
+$v_0,\ldots,v_t$, the function taking value $v_r$ when exactly $r$
+cuts are at most $x$ equals
+\[
+              v_t+\sum_{j=1}^t D_{a_j,v_{j-1}+v_j}(x).
+\]
+Only terms $j>r$ survive and telescope. Independently share $v_t$ by
+sampling $m-1$ uniform vectors and fixing the last to complete the XOR.
+Every proper marginal is uniform, so this adds $\ell$ bits per party
+and zero advantage. The total is $tL_D+\ell$ bits and advantage at most
+$tA_D$. This covers one-dimensional threshold trees after sorting their
+cuts. Each comparison uses $n$ point generations and $n$ point evaluations
+per evaluating party. The interval, sparse and bin constructions use
+$2n+1$, $t$ and $tn$, respectively, with the widths specified above.
+
+\paragraph{Scope.}
+The outputs are XOR shares in $\F^\ell$. In particular, taking $\ell=64$
+does not implement additive sharing modulo $2^{64}$, where carries matter.
+These reductions do not give general FSS for arbitrary circuits or
+general homomorphic secret sharing.

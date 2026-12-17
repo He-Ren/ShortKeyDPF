@@ -4,7 +4,7 @@
 
 [Yiping Liu](https://orcid.org/0009-0000-5127-7921) · Tsinghua University · <liu-yp23@mails.tsinghua.edu.cn>
 
-Read the [25-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
+Read the [28-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
 
 ## What is proved
 
@@ -13,6 +13,7 @@ Read the [25-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source
 * Algorithm 1 uses a dealer and independently generated two-party vector keys on every directed edge. Each party gets 2(m−1)(κ+q(κ+2)+B) bits. It is polynomial-time in the seed length κ for each fixed polynomial domain cap. The constants are large and the local algorithm enumerates the query alphabet. A shared tree traversal uses $2(m-1)(2^{q+1}-1)$ long-generator calls per party, counting one call per node including leaves.
 * Algorithm 2 shares the right roots recursively and fingerprints the common corrections. A key uses at most 5(n+1+mκ) bits. The guarantee is about communication. Repair, inversion and evaluation may take exponential work. Section 5.4 gives a vector extension that appends the outer correction separately. Its security argument is in the paper. The Lean check for this extension covers the additional length inequality.
 * Each DPF yields a one-round computational PIR with one bit returned by each server. The uncompiled, linear PIR has perfect query privacy and a longer answer.
+* [Section 6](paper/fss.tex) applies the prefix reduction of Boyle, Gilboa and Ishai to XOR-valued comparisons, closed intervals, sparse functions and one-dimensional bins. With $n=\log_2 N$ and one output bit, comparisons and ranges cost $O_{m,\varepsilon}(\kappa n^2+N^\varepsilon)$ bits per party using Algorithm 1, or $O(n^2+m\kappa n)$ using Algorithm 2. For each fixed cap $N\le\kappa^c$, the first bound becomes $O_{m,c}(\kappa n^2)$. Vector costs are explicit in the paper. XOR shares do not give integer addition with carries or general circuit FSS.
 
 Security is for the joint keys of a fixed proper coalition. The Lean results reduce its advantage to gaps of explicit PRG tests. No one is given free access to slow evaluation. The formal development includes exact finite results and operation counts. It does not mechanize asymptotic machine classes, the Python runtime, or the security of any particular primitive.
 
@@ -45,13 +46,13 @@ For a conventional build, run `lake build` in the same folder. The verifier also
 
 ## Evidence
 
-* [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion, finite hybrids, the supplementary direct folding test, full-tree traversal and vector payloads.
-* [Lean replay](reports/lean.txt) records strict compilation and the reported axiom dependencies. The [proof index](PROOFS.md) includes a definition review and explains the theorem boundaries.
-* [Paper build](reports/paper.txt) records the PDF check. The [reference check](reports/references.md) links the 13 citations to the corresponding sources and passages.
+* [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion, finite hybrids, the supplementary direct folding test, full-tree traversal, vector payloads and exhaustive prefix and closed-interval checks.
+* [Lean replay](reports/lean.txt) records strict compilation and the reported axiom dependencies. The [proof index](PROOFS.md) covers 71 modules and 349 named dependency reports. The new proofs include generic vector reconstruction, product hybrids, repair losses, finite key bounds and counts of specified operations. Applying the hybrid interfaces to the two concrete FSS instantiations and interpreting the resulting costs asymptotically remain paper arguments.
+* [Paper build](reports/paper.txt) records the PDF check. The [reference check](reports/references.md) links the 17 citations to the corresponding sources and passages.
 * [SHA-256 manifest](reports/SHA256SUMS) covers sources, the PDF, the scripts and the other reports. Paths are relative to the repository root.
 
 The logs come from a local replay with a prepared Lean/mathlib installation. The repository does not include third-party libraries or build products other than the paper PDF and verification reports.
 
 ## Attribution
 
-In December 2026, Yiping Liu set the research direction and goals, supervised the project and lightly edited the presentation. The OpenAI Codex assistant, called GPT-6.3 Astra in this project, developed the original ideas, performed the mathematical derivations and calculations, wrote and ran the experiments, authored the Lean 4 proofs and drafted the paper. GPT-6.3 Astra and Gemini 4 Neon provided feedback on the presentation. Section 6 specifies the scope of the Lean verification. Yiping Liu takes full responsibility for the paper and its submission. The cited constructions and prior results are due to their respective authors.
+In December 2026, Yiping Liu set the research direction and goals, supervised the project and lightly edited the presentation. The OpenAI Codex assistant, called GPT-6.3 Astra in this project, developed the original ideas, performed the mathematical derivations and calculations, wrote and ran the experiments, authored the Lean 4 proofs and drafted the paper. GPT-6.3 Astra and Gemini 4 Neon provided feedback on the presentation. Section 7 specifies the scope of the Lean verification. Yiping Liu takes full responsibility for the paper and its submission. The cited constructions and prior results are due to their respective authors.
