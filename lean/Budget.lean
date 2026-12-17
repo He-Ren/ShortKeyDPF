@@ -74,6 +74,19 @@ theorem key_bound (d κ n : ℕ) (hk : 1 ≤ κ) :
   unfold fieldBits CW.exponent entropy
   nlinarith [log_pub_bound d κ n hk]
 
+/-- Exact bit count for m = d + 2 parties, before the coarse factor-five estimate. -/
+theorem key_exact (d κ n : ℕ) :
+    κ + 2 * fieldBits d κ n =
+      2*n + (4*(d+2)-1)*κ + 2*Nat.clog 2 (pubLen d κ n + 1) + 2 := by
+  unfold fieldBits CW.exponent entropy
+  rw [show 4*(d+2)-1 = 4*d+7 by omega]
+  ring
+
+/-- Retain the same field and append the outer vector correction separately. -/
+theorem vector_budget (d κ n b : ℕ) (hk : 1 ≤ κ) :
+    κ + 2 * fieldBits d κ n + b ≤ 5 * (n + 1 + (d+2)*κ) + b :=
+  Nat.add_le_add_right (key_bound d κ n hk) b
+
 /-- This integer constant is attained when zero-bit addresses are allowed. -/
 theorem key_bound_example :
     1 + 2 * fieldBits 4 1 0 = 5 * (0 + 1 + (4 + 2) * 1) := by

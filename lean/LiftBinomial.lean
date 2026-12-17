@@ -1,9 +1,10 @@
+import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Ring
 
 /-!
 An entirely integer estimate for the number of multilinear monomials
-of bounded degree.  The choice of constants is deliberately conservative.
+of bounded degree.  The same weighted sum bounds the number of missed sets.
 -/
 namespace LiftPIR
 open Finset
@@ -71,8 +72,8 @@ theorem absorb (n u : ℕ) (h : 2*u ≤ n) :
 theorem swap_pow (a b c : ℕ) : (a^b)^c = (a^c)^b := by
   rw [← Nat.pow_mul, Nat.mul_comm b c, Nat.pow_mul]
 
-theorem volume_pow {n b k r : ℕ} (hr : 0 < r)
-    (hg : 3*(r+1)^k ≤ 4*r^k) (h : 2*(r*(b*k)) ≤ n) :
+theorem volume_pow {n b k r c : ℕ} (hr : 0 < r) (hc : r ≤ 2^c)
+    (hg : 3*(r+1)^k ≤ 4*r^k) (h : 2*(c*(b*k)) ≤ n) :
     (volume n b)^k ≤ 2^n := by
   apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos (show 0 < 3 from by decide) (n := n))
   apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos hr (n := n*k))
@@ -87,30 +88,59 @@ theorem volume_pow {n b k r : ℕ} (hr : 0 < r)
       Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hg _)
     _ = r^(b*k) * 4^n * r^(n*k) := by
       rw [Nat.mul_pow, swap_pow r k n, Nat.pow_mul r n k, Nat.mul_assoc]
-    _ ≤ 2^(r*(b*k)) * 4^n * r^(n*k) := by
+    _ ≤ 2^(c*(b*k)) * 4^n * r^(n*k) := by
       rw [Nat.pow_mul 2]
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _
-        (Nat.pow_le_pow_left (Nat.le_of_lt Nat.lt_two_pow_self) _))
+        (Nat.pow_le_pow_left hc _))
     _ ≤ _ := Nat.mul_le_mul_right _ (absorb _ _ h)
 
 /-- A sufficient group parameter for B^k ≤ 2^n. -/
-def threshold (k : ℕ) := 12 * (4*k) * k
+def threshold (k : ℕ) := 12 * Nat.clog 2 (4*k) * k
 
 theorem threshold_large {k : ℕ} (hk : 0 < k) : 6 < threshold k := by
-  have h : 1 ≤ k := hk
-  exact Nat.lt_of_lt_of_le (show 6 < 12*(4*1)*1 from by decide)
-    (Nat.mul_le_mul (Nat.mul_le_mul_left 12 (Nat.mul_le_mul_left 4 h)) h)
+  have hl : 1 ≤ Nat.clog 2 (4*k) := Nat.clog_pos Nat.one_lt_two (by omega)
+  exact Nat.lt_of_lt_of_le (show 6 < 12*1*1 from by decide)
+    (Nat.mul_le_mul (Nat.mul_le_mul_left 12 hl) hk)
 
 theorem answer_budget {n t k : ℕ} (hk : 0 < k) (hn : threshold k ≤ n)
     (ht : 0 < t) (h : threshold k * (t-1) ≤ n) :
     (volume n (3*t))^k ≤ 2^n := by
-  apply volume_pow (Nat.mul_pos (by decide) hk) (growth hk)
+  apply volume_pow (Nat.mul_pos (by decide : 0 < 4) hk)
+    (Nat.le_pow_clog Nat.one_lt_two _) (growth hk)
   have ha : threshold k * t ≤ n+n := by
     rw [← Nat.sub_add_cancel ht, Nat.mul_add, Nat.mul_one]
     exact Nat.add_le_add h hn
-  have he : threshold k * t = 2 * (2*(4*k*(3*t*k))) := by
+  have he : threshold k * t = 2 * (2*(Nat.clog 2 (4*k)*(3*t*k))) := by
     unfold threshold
     ring
   omega
+
+/-- Weighted binomial estimate with n ≤ Kt. The factor 8K replaces 2^K. -/
+theorem choose_bound {n K t : ℕ} (hk : 0 < K) (h : n ≤ K*t) :
+    n.choose t ≤ (8*K)^t := by
+  have hu : 0 < 4*K := Nat.mul_pos (by decide) hk
+  have hg : (4*K+1)^K ≤ 2*(4*K)^K := by
+    have := growth hk
+    omega
+  have hw : (4*K+1)^n * (4*K)^(K*t-n) ≤ 2^t * (4*K)^(K*t) := by
+    calc
+      _ ≤ (4*K+1)^n * (4*K+1)^(K*t-n) :=
+        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ _) _)
+      _ = ((4*K+1)^K)^t := by rw [← Nat.pow_add, Nat.add_sub_of_le h, Nat.pow_mul]
+      _ ≤ (2 * (4*K)^K)^t := Nat.pow_le_pow_left hg _
+      _ = _ := by rw [Nat.mul_pow, Nat.pow_mul]
+  have hv : n.choose t ≤ volume n t :=
+    single_le_sum (f := fun j => n.choose j) (fun _ _ => Nat.zero_le _)
+      (mem_range.mpr (Nat.lt_succ_self t))
+  apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos hu (n := K*t))
+  calc
+    _ = n.choose t * (4*K)^n * (4*K)^(K*t-n) := by
+      rw [Nat.mul_assoc, ← Nat.pow_add, Nat.add_sub_of_le h]
+    _ ≤ ((4*K)^t * (4*K+1)^n) * (4*K)^(K*t-n) :=
+      Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hv).trans (weighted _ _ hu))
+    _ ≤ (4*K)^t * (2^t * (4*K)^(K*t)) := by
+      rw [Nat.mul_assoc]
+      exact Nat.mul_le_mul_left _ hw
+    _ = _ := by rw [← Nat.mul_assoc, ← Nat.mul_pow, show 4*K*2 = 8*K by ring]
 
 end LiftPIR

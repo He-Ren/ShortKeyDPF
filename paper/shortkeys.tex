@@ -3,19 +3,27 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,tabularx,array,enumitem,xcolor,fancyhdr}
-\usepackage{titlesec}
-\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt,hypcap=false]{caption}
+\usepackage{titlesec,placeins,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\setcounter{tocdepth}{1}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.10}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt,hypcap=true]{caption}
 \definecolor{ink}{HTML}{123752}
 \definecolor{accent}{HTML}{08645D}
 \usepackage[unicode,colorlinks,linkcolor=ink,citecolor=accent,urlcolor=accent,
-pdfauthor={Yiping Liu},pdftitle={From Logarithmic-Upload PIR to Full-Threshold Distributed Point Functions}]{hyperref}
+pdfauthor={Yiping Liu},pdftitle={Logarithmic-Query Information-Theoretic PIR and Short-Key Full-Threshold Distributed Point Functions from PRGs},pdfkeywords={Distributed point functions, function secret sharing, private information retrieval, pseudorandom generators, full-threshold privacy, Lean 4}]{hyperref}
 \usepackage[nameinlink,capitalize,noabbrev]{cleveref}
 \setlength\parindent{1.28em}
 \setlength\parskip{0pt plus 0.5pt}
 \setlength{\emergencystretch}{1.4em}
 \setlist{leftmargin=1.65em,itemsep=2pt,topsep=4pt}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{ink}\textsc{From PIR to full-threshold DPFs}}
+\fancyhead[L]{\small\color{ink}\textsc{Short queries and short DPF keys}}
 \fancyhead[R]{\small\color{ink}\nouppercase{\leftmark}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
@@ -30,6 +38,8 @@ pdfauthor={Yiping Liu},pdftitle={From Logarithmic-Upload PIR to Full-Threshold D
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 \newcommand{\F}{\mathbb F_2}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\bits}[1]{\{0,1\}^{#1}}
@@ -50,47 +60,67 @@ pdfauthor={Yiping Liu},pdftitle={From Logarithmic-Upload PIR to Full-Threshold D
 \newcommand{\cS}{\mathcal S}
 \newcommand{\cA}{\mathcal A}
 \newcommand{\cB}{\mathcal B}
-\newcommand{\tagline}[1]{\par\noindent{\color{accent}\bfseries #1}\enspace}
+\newcommand{\artifacturl}{https://github.com/He-Ren/ShortKeyDPF}
+\newcommand{\authororcid}{0009-0000-5127-7921}
+\newcommand{\artifactlink}[1]{\ifx\artifacturl\empty\else\href{\artifacturl}{#1}\fi}
 \DeclareMathOperator{\rank}{rank}
 \allowdisplaybreaks[1]
 \raggedbottom
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\fontsize{18.5}{22}\selectfont\bfseries\color{ink}
-From Logarithmic-Upload PIR to\\[2pt]
-Full-Threshold Distributed Point Functions\par}
+{\fontsize{17.6}{21}\selectfont\bfseries\color{ink}
+Logarithmic-Query Information-Theoretic PIR\\[2pt]
+and Short-Key Full-Threshold\\[2pt]
+Distributed Point Functions from PRGs\par}
 \vspace{10pt}
 {\large\bfseries Yiping Liu\par}
 \vspace{2pt}
 Tsinghua University\par
 {\small\href{mailto:liu-yp23@mails.tsinghua.edu.cn}{\texttt{liu-yp23@mails.tsinghua.edu.cn}}\par}
+\ifx\authororcid\empty\else
+  {\small\href{https://orcid.org/\authororcid}{ORCID \authororcid}\par}
+\fi
+\ifx\artifacturl\empty\else
+  {\small\artifactlink{Lean proofs and experimental code}\par}
+\fi
 \vspace{6pt}
 {\small 17 December 2026}
 \end{center}
 \begin{abstract}
-How small can replies to logarithmic-length queries be in private
-information retrieval (PIR) when all but one server may collude?
-We construct, for
-every fixed number $m\ge2$ of servers and fixed $\varepsilon>0$, a one-round
-binary linear PIR with perfect privacy against $m-1$ servers, $O_{m,\varepsilon}(\log N)$
-query bits and $O_{m,\varepsilon}(N^\varepsilon)$ answer bits per server for an
-$N$-bit database. The key combinatorial step assigns positions to overlapping
-sets by strict score comparisons. Counting comparison cells modulo two gives
-consistent marginals, even though the winning sets themselves need not be
-consistent under deletion.
+We construct a one-round information-theoretic private information
+retrieval (PIR) protocol for every fixed number $m\ge 2$ of servers and
+every fixed $\varepsilon>0$. Each server receives $O_{m,\varepsilon}(\log N)$
+bits and returns $O_{m,\varepsilon}(N^\varepsilon)$ bits for an $N$-bit
+database. Reconstruction is exact and any $m-1$ servers have perfect
+privacy. The construction assigns positions to overlapping groups and
+counts comparison cells modulo two. The resulting weights retain their
+marginals when groups are deleted, which bounds the degree of a shift
+polynomial while keeping the query alphabet polynomial in $N$.
 
-We construct full-threshold distributed point functions (DPFs) from
-pseudorandom generators. Our first construction enumerates the PIR query
-alphabet on each directed edge and uses $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ bits per key, where
-$\kappa$ is the seed length. For each fixed polynomial bound on $N$ in
-$\kappa$, it gives polynomial-time algorithms with $O(\kappa\log N)$-bit
-keys. A separate recursive construction achieves at most
-$5(\lceil\log_2 N\rceil+1+m\kappa)$ bits per key in a communication model
-allowing exponential local work. Both reconstruct perfectly and yield
-PIR with one-bit replies in their respective time models. We give finite
-security reductions and verify the main finite bounds in Lean~4.
+We give two full-threshold distributed point functions (DPFs) from
+pseudorandom generators (PRGs) with $\kappa$-bit seeds. The first shares
+PIR queries on directed edges. Its key length is
+$O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ bits per party.
+For each fixed polynomial bound on $N$ in $\kappa$, this gives polynomial
+time and $O(\kappa\log N)$-bit keys. The second shares tree roots
+recursively and compresses their corrections to give
+$O(\log N+m\kappa)$-bit keys with potentially exponential local work.
+Both reconstruct perfectly and yield one-bit PIR replies in their
+respective time models. We give finite security reductions and verify
+the main finite results in Lean~4.
 \end{abstract}
+\begin{center}
+\begin{minipage}{.91\linewidth}
+\small\textbf{Keywords}\enspace Distributed point functions, function secret sharing,
+private information retrieval, pseudorandom generators, full-threshold privacy, Lean~4.
+\end{minipage}
+\end{center}
+\begingroup
+\small
+\tableofcontents
+\endgroup
+\clearpage
 \input{introduction}
 \input{parity}
 \input{retrieval}
@@ -101,12 +131,22 @@ security reductions and verify the main finite bounds in Lean~4.
 \appendix
 \input{folding}
 \clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
 \input{references}
+\phantomsection\addcontentsline{toc}{section}{AI disclosure}
 \section*{AI disclosure}
-Yiping Liu set the research direction. OpenAI Codex, called
-\mbox{\emph{GPT-6.3 Astra}} in this project, developed all original ideas
-in the paper, performed all calculations, wrote the experimental code,
-ran all experiments, and wrote and checked the Lean proofs. The assistant
-also drafted the manuscript. The cited constructions and results are due
-to their respective authors.
+In December 2026, the author set the research direction and goals and
+used \emph{GPT-6.3 Astra} (the project's name for the assistant accessed
+via OpenAI Codex) to develop the original ideas, perform the mathematical
+derivations and calculations, write and run the experimental code,
+write the Lean~4 proofs, and draft the manuscript. The author lightly
+edited the presentation and formatting with feedback from
+\emph{GPT-6.3 Astra} and \emph{Gemini 4 Neon}. The Lean~4 kernel verified
+the finite statements of Theorems~\ref{thm:pir},
+\ref{thm:edge}, and~\ref{thm:rec}, including the security reductions for
+one-bit payloads, as detailed in Section~\ref{sec:verification}.
+All 13 references were checked against their primary sources.
+The author oversaw the project and takes full responsibility for the
+accuracy of the paper and this submission. All cited constructions and
+prior results are due to their respective authors.
 \end{document}

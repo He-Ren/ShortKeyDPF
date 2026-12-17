@@ -1,58 +1,58 @@
 Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
 PASS Hybrid
-PASS Nested
-PASS Bridge
-PASS PIRPrivacy
-PASS LiftBinomial
 PASS Lift
 PASS Fingerprint
+PASS LiftBinomial
 PASS LiftBounds
-PASS ShiftPIR
-PASS PIRRow
-PASS Budget
-PASS CompressedGame
-PASS LiftShift
 PASS Mean
-PASS ShiftMajority
-PASS ShiftWitness
-PASS Normalize
+PASS Nested
+PASS Budget
+PASS Bridge
 PASS Coins
+PASS PIRPrivacy
+PASS CompressedGame
 PASS Edge
-PASS LiftData
-PASS Cells
-PASS LiftCover
+PASS Normalize
+PASS PIRRow
 PASS LiftEdge
-PASS Recoin
-PASS Owners
 PASS EdgeIdeal
+PASS Recoin
 PASS Tree
-PASS ShiftDelta
-PASS TieBound
+PASS ShiftPIR
 PASS EdgeChallenge
 PASS Compressed
 PASS Leaf
-PASS LiftFamily
 PASS Final
+PASS LiftShift
+PASS RootWork
+PASS ShiftMajority
+PASS ShiftWitness
+PASS Split
+PASS Cells
+PASS LiftCover
+PASS EdgePrivacy
+PASS LiftData
+PASS Owners
+PASS PRG
+PASS ShiftDelta
+PASS TieBound
+PASS Focus
+PASS LiftFamily
+PASS Mix
 PASS Parity
 PASS LiftDomain
-PASS RootWork
 PASS ShiftSparse
-PASS Split
-PASS ShiftCone
-PASS PRG
-PASS EdgePrivacy
-PASS ShiftBellman
-PASS Focus
-PASS Mix
-PASS VectorTree
-PASS Totals
 PASS Single
-PASS VectorSecurity
+PASS Totals
+PASS ShiftCone
+PASS VectorTree
 PASS Security
-PASS EdgeVector
+PASS ShiftBellman
+PASS VectorSecurity
 PASS RootPaper
-PASS EdgeFinal
+PASS EdgeVector
 PASS Audit
+PASS EdgeFinal
 PASS EdgePaper
 PASS EdgeWire
 PASS EdgeDirect
@@ -340,5 +340,20 @@ PASS AuditExtended
 'PIRRow.gate_iff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PIRRow.pack_word' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PIRRow.fold_from_words' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 64 modules, 277 axiom reports
+'Budget.key_exact' depends on axioms: [propext, Quot.sound]
+'Budget.vector_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.visits_eq' depends on axioms: [propext, Quot.sound]
+'EdgeWork.run_traverseAll' depends on axioms: [propext]
+'EdgeWork.run_fullEndpoint' depends on axioms: [propext, Quot.sound]
+'EdgeWork.run_fullTask' depends on axioms: [propext, Quot.sound]
+'EdgeWork.serialized_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EdgeWork.full_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.choose_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftPIR.Cover.count_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.short_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLOSURE 64 modules, 2535 safe declarations, 1374 theorem declarations, 2131 unsafe compiler entries excluded, axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Lean source fingerprint (normalized UTF-8): c43dd34c17c7f27a5ae7a86e7ba6b3bfbfab37dfed72ee99cbce6fefadc1eebb
+PASS 64 modules, 288 axiom reports
 Axioms observed: Classical.choice, Quot.sound, propext

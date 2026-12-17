@@ -1,22 +1,21 @@
 \section{Introduction}
-How short can a private query be when all but one server may collude?
-Consider a client retrieving one bit from an $N$-bit database replicated
-at $m$ servers. Suppose each query must fit in $O(\log N)$ bits.
-For any fixed $m\ge 2$, we show that each server can answer with
-$O(N^\varepsilon)$ bits for \emph{every} fixed $\varepsilon>0$ while
-preserving perfect privacy. For three servers this replaces the exponent
-$2/3+\eta$ of Beimel and Ishai~\cite[Corollary 2]{BI} by an arbitrarily
-small positive constant at the same asymptotic query length.
+\suppressfloats[t]
+Can a client retrieve a bit privately with logarithmic-length queries
+when every server but one may collude? For every fixed $m\ge2$ and
+$\varepsilon>0$, we obtain perfect privacy with $O(\log N)$ query bits
+and $O(N^\varepsilon)$ answer bits per server. With three servers this
+reduces the answer exponent from $2/3+\eta$ in
+\cite[Corollary~2]{BI} to any positive constant at the same query length,
+as \cref{tab:pir} shows.
 
-The distinction between upload and total communication matters when a
-second algorithm uses a query as an address. Our compiler for distributed
-point functions enumerates all $2^q$ possible queries of length $q$.
-With logarithmic upload, this enumeration is polynomial in $N$.
-Even a bound of $q=O(\log^2 N)$ would allow superpolynomial work.
+Our distributed point function compiler treats a complete query as an
+address. It enumerates $2^q$ addresses for a $q$-bit query, so logarithmic
+upload keeps this step polynomial in $N$. Even $q=O(\log^2 N)$ would
+allow superpolynomial work.
 
-\begin{center}
-\begin{minipage}{\linewidth}
-\captionof{table}{Information-theoretic PIR with perfect privacy against $m-1$ servers.}\label{tab:pir}
+\begin{table}[tbp]
+\centering
+\caption{Information-theoretic PIR with perfect privacy against $m-1$ servers.}\label{tab:pir}
 \small
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{3pt}
@@ -29,7 +28,7 @@ Beimel--Ishai~\cite{BI} & $O(\log N)$ & $O(N^{1-1/m+\eta})$ & $O(N^{1-1/m+\eta})
 \midrule
 Ragavan~\cite[Thm.~8.8]{Ragavan} & \multicolumn{2}{c}{combined bound} & $2^{O_m(J^{1+\lceil\log m\rceil})}$\\
 Zyskind~\cite[Thm.~1.1]{ZPIR} & \multicolumn{2}{c}{combined bound} & $2^{O_{m,\eta}(J^2)}$\\
-Zyskind~\cite[Thm.~1.1]{ZFast} & $2^{O_{m,\eta}(J^2)}$ & $2^{O_{m,\eta}(J^2)}$ & $2^{O_{m,\eta}(J^2)}$\\
+Zyskind~\cite[Thm.~1.1]{ZFast} & \multicolumn{2}{c}{combined bound} & $2^{O_{m,\eta}(J^2)}$\\
 \textbf{Direct folding} (\cref{app:fold}) & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$ & $2^{O_m(J^2)}$\\
 \bottomrule
 \end{tabular*}
@@ -39,17 +38,13 @@ All rows are one-round protocols for a replicated $N$-bit database.
 Here $J=\log_2(\log_2 N+2)$ and $m\ge 2$, $\eta,\varepsilon>0$ are fixed.
 With polynomial preprocessing, \cite{ZFast} gives $O_{m,\eta}(N^\eta)$ online time.
 The last row is a variant of~\cite{ZPIR} with the same total bound.\par}
-\end{minipage}
-\end{center}
+\end{table}
 
-Our starting point is a problem about deleting competitors. At each
-position, the eligible group with the highest score wins. A tie leaves
-the position unassigned. Deleting groups can change many winners.
-We construct binary weights on outcomes for which deleting any set of
-groups gives exactly the same weighted counts as rerunning the competition
-without them. Every outcome of nonzero weight loses few positions.
-These two properties let us apply the polynomial approach of
-Ragavan~\cite{Ragavan} with a polynomial-size query alphabet.
+Our construction assigns positions to overlapping groups. Deleting a
+group can change the winners at many positions. Counting assignments
+modulo two makes deletion preserve all weighted counts, allowing us to
+use the polynomial method of \cite{Ragavan} with a polynomial-size query
+alphabet.
 
 \subsection{Results and models}
 All logarithms are to base two. Write $\F$ for the binary field. Addition
@@ -87,10 +82,12 @@ satisfies $N\le m2^q B$.
 For example, $k=4$ permits fourth-root answers even when two of three
 servers collude. For fixed $m$ and $k>1$ the counting bound forces
 $q\ge(1-1/k)\log N-O_{m,k}(1)$. Our query length has the right order in
-this regime. The constants will be very large. In particular, choosing
+this regime. The explicit two-server constant is
+$C_2(k)=2^{O(k\log^2(2k))}$ by \cref{lem:cover}. The constants for
+additional servers grow rapidly under composition. Choosing
 $k$ as a growing function of $n$ does not give a uniform logarithmic bound.
 
-\begin{definition}[Sharing a point]\label{def:dpf}
+\begin{definition}[Full-threshold distributed point function]\label{def:dpf}
 For a hidden address $a$ and bit $\beta$, a dealer runs $\Gen(a,\beta)$ once
 and privately delivers one key $K_i$ to each party. Party $i$ locally
 computes a bit $\Eval_i(K_i,x)$ at an arbitrary public address $x$. For
@@ -98,10 +95,10 @@ every tape and every $x$ we require
 \[
     \sum_i \Eval_i(K_i,x)=\beta\,\Ind{x=a}.
 \]
-The indicator is one if its condition holds and zero otherwise. A privacy
-test chooses two address--payload pairs and receives the keys held by its
+The indicator is one if its condition holds and zero otherwise. A distinguisher (also called a privacy test)
+chooses two address--payload pairs and receives the keys held by its
 coalition for one pair. Its advantage is the absolute difference in acceptance
-probabilities. The test may keep its randomness and state. It receives no
+probabilities. The distinguisher may keep its randomness and state. It receives no
 additional oracle for local evaluation.
 \end{definition}
 
@@ -110,9 +107,9 @@ Our computational bounds are finite reductions. A pseudorandom generator
 seed should be indistinguishable from a uniform string of the same output
 length. Write $\delta$ for an upper bound on
 \[
-  \left|\mathbb E_{s} T(G(s))-\mathbb E_{u}T(u)\right|
+  \left|\mathbb E_{s} \mathcal D(G(s))-\mathbb E_{u}\mathcal D(u)\right|
 \]
-for each of the indicated tests $T$, where $s,u$ are uniform on their
+for each of the indicated distinguishers $\mathcal D$, where $s,u$ are uniform on their
 respective alphabets. A test value in $[0,1]$ represents an acceptance
 probability over its internal randomness. Tests depend on the coalition
 and adversary. We use the usual PRG assumption only when their running
@@ -120,7 +117,7 @@ time and the output length are polynomial in $\kappa$. Exact uniform choices fro
 finite index sets can use rejection sampling. A polynomial cutoff adds
 a negligible sampling error in a strict running-time model.
 
-\begin{theorem}[Algorithm 1, sharing PIR queries]\label{thm:edge}
+\begin{theorem}[Algorithm 1, directed-edge DPF]\label{thm:edge}
 Given the PIR of \cref{thm:pir}, a generator with $\kappa$-bit seeds and
 $2\kappa+2+B$ output bits gives a full-threshold DPF with perfect
 reconstruction. Its per-party length and privacy bound are
@@ -142,22 +139,17 @@ depends on the cap. We prove the required stretch reduction explicitly in
 \cref{cor:stretch}. The reduction in \eqref{eq:edge}
 charges advantage for the resulting long generator.
 
-\begin{theorem}[Algorithm 2, sharing roots]\label{thm:rec}
-Put $d=m-2$, and let $\kappa\ge1$. Define
-\[
- T=(n+d\kappa)(\kappa+2)+d+1,\quad
- s=n+1+2(d+1)\kappa,\quad
- t=s+\kappa+\lceil\log(T+1)\rceil .
-\]
-There is a perfectly reconstructing point sharing using a
-$\kappa$-to-$(2\kappa+2)$-bit generator. With any fixed missing party $h$,
-its key length and advantage satisfy
+\begin{theorem}[Algorithm 2, recursive root-sharing DPF]\label{thm:rec}
+For $m\ge2$ and $\kappa\ge1$, a generator from $\kappa$ to $2\kappa+2$
+bits suffices for perfect reconstruction and the following bounds when
+party $h$ is missing. Write $T$ for the uncompressed correction length
+in \eqref{eq:common-length}.
 \begin{align}
- L_2&=\kappa+2t\le 5(n+1+m\kappa),\label{eq:root}\\
- \Adv_2&\le(2n+4\min(d,h)\kappa)\delta+2^{1-\kappa}.\label{eq:advroot}
+ L_2&=2n+(4m-1)\kappa+2\lceil\log(T+1)\rceil+2
+       \le 5(n+1+m\kappa),\label{eq:root}\\
+ \Adv_2&\le(2n+4\min(m-2,h)\kappa)\delta+2^{1-\kappa}.\label{eq:advroot}
 \end{align}
-The tests are specified in \cref{sec:recursion}. This is a communication
-bound with potentially exponential generation and evaluation.
+Generation and local evaluation may take exponential time.
 \end{theorem}
 
 \begin{corollary}[One-bit answers]\label{cor:pir}
@@ -172,35 +164,48 @@ XOR of the answers gives $D(a)$. A query test is a key test with both
 payloads fixed to one. The accounting counts all $m$ keys and $m$ bits.
 \end{proof}
 
-\paragraph{Scope.}
-Algorithm~2 allows $n$ polynomial in $\kappa$ even when $2^n$ is much
-larger. Its proof needs efficient tests of the transmitted keys. It gives
-no security guarantee against arbitrary $\poly(N)$-time observers in
-that regime. An observer can of course evaluate any public algorithm within
-its own time budget. Giving free access to exponential computation would
-change this game. In particular, the theorem leaves open efficient
-full-threshold generation and evaluation with additive key length
-$O_m(\kappa+\log N)$.
+\begin{remark}[Computational scope]
+In Algorithm~1, polynomial time in $\kappa$ uses a fixed polynomial domain
+cap. Algorithm~2 allows $n=\log N$ polynomial in $\kappa$ and measures
+security against efficient distinguishers given only the keys. Such a
+distinguisher has to pay for any evaluation it performs. When $N$ is
+superpolynomial in $\kappa$, this guarantee need not cover all observers
+running in time polynomial in $N$.
+\end{remark}
+
+\paragraph{What computational privacy buys.}
+Even with unlimited local work, perfect full-threshold privacy in
+\cref{def:dpf} requires at least $N$ bits per fixed-length key.
+To see this, let $Y_i$ be party $i$'s vector of evaluations at all $N$
+inputs, and let $Z_i$ be the XOR of the other vectors. The laws of $Y_i$
+and $Z_i$ are separately independent of the secret. For payload zero
+they coincide, while for payload one they differ by translation by the
+unit vector at $a$. Hence the law of $Y_i$ is invariant under every
+unit translation, so it is uniform on $\F^N$. A key determining it
+requires at least $N$ bits. This argument uses both payloads.
+See also \cite[Theorem~6.1, converse]{ZPIR} for the coalition obstruction.
+Algorithm~2 obtains the additive key bound with computational privacy.
+Efficient generation and evaluation at this length remain open here.
 
 \subsection{Context and comparison}
 \paragraph{Private information retrieval.}
 Chor, Goldreich, Kushilevitz and Sudan introduced multi-server
 PIR~\cite{CGKS}. \Cref{tab:pir} separates two objectives.
-For total communication, Ragavan~\cite[Theorem 1.1]{Ragavan} and
+For total communication, Ragavan~\cite[Theorem~8.8]{Ragavan} and
 Zyskind~\cite[Theorem 1.1]{ZPIR} obtain asymptotically smaller bounds
 than any fixed positive power of $N$. For logarithmic upload,
 Beimel and Ishai~\cite[Corollary 2]{BI} obtain an answer exponent
 $u/m+\eta$ for $u<m$ colluding servers. Setting $u=m-1$ gives the first
 row. Our construction decouples the answer exponent from this ratio.
 
-We adapt the shift identity and polynomial translation of
-\cite[Section 4]{Ragavan}. Our contribution is a design with few query
-labels obtained from weighted assignments to overlapping groups, and a
-choice of parameters that survives repeated server splitting.
+We adapt Ragavan's shift identity~\cite[Lemma~4.4 and Theorem~4.5]{Ragavan},
+using multilinear coefficients in place of selector tables. Weighted
+assignments to overlapping groups give a design with few query labels.
+Our parameters allow repeated server splitting.
 For fixed $m$, the upload constant must depend on the answer exponent.
 Group the servers into two nonempty sets. Each set hides the target and
-can concatenate its queries and answers. In the small-answer range of
-\cite[Theorem~11.9(3)]{Ragavan}, each group therefore needs expected upload
+can concatenate its queries and answers. For $\log N\ge c_2\log(mB+2)$
+with an absolute $c_2$, \cite[Theorem~11.9(3)]{Ragavan} gives expected upload per group
 $\Omega(\log^2 N/\log(2+mB/\log N))$. In particular, linear reconstruction
 with $B=N^{o(1)}$ precludes logarithmic upload.
 
@@ -216,7 +221,7 @@ obtains $O_{m,\eta}(N^{1+\eta})$ server time.
 With polynomial preprocessing, Zyskind~\cite[Theorem~1.1]{ZFast} achieves
 $O_{m,\eta}(N^\eta)$ online time at the same asymptotic communication bound.
 The $O(\log N)$ bits in \cite[Section~6.2]{ZFast} address one table entry.
-The complete query in \cite[Section~5.3]{ZFast} supplies masks for many
+The complete query in \cite[Sections~4 and~5.3]{ZFast} supplies masks for many
 pairs of labels. Our DPF compiler enumerates all possible \emph{complete}
 queries, so it uses the logarithmic bound of \cref{thm:pir}.
 
@@ -224,15 +229,13 @@ queries, so it uses the logarithmic bound of \cref{thm:pir}.
 Gilboa and Ishai introduced DPFs~\cite{GI}. Boyle, Gilboa and Ishai
 developed function secret sharing~\cite{BGI} and the compact two-party
 tree~\cite{BGI2} that we use with two different leaf functions.
-\Cref{tab:dpf} compares full-threshold constructions. The dependence on
-the number of parties matters when reading the earlier results.
-Goel, Wang and Wang~\cite{GWW} and Shi et al.~\cite{Shi} address a growing
+\Cref{tab:dpf} compares full-threshold constructions. Goel, Wang and Wang~\cite{GWW} and Shi et al.~\cite{Shi} address a growing
 number of parties. Our short-query family fixes $m$ and
 $\varepsilon$ before choosing the constants.
 
-\begin{center}
-\begin{minipage}{\linewidth}
-\captionof{table}{Full-threshold DPFs on a domain of size $N$.}\label{tab:dpf}
+\begin{table}[tbp]
+\centering
+\caption{Full-threshold DPFs on a domain of size $N$.}\label{tab:dpf}
 \small
 \renewcommand{\arraystretch}{1.23}
 \setlength{\tabcolsep}{3pt}
@@ -242,8 +245,8 @@ Construction & Assumption & Bits per party & Scope\\
 \midrule
 Boyle et al.~\cite{BGI} & PRG & $O_m(\kappa\sqrt N)$ & Fixed $m$, bit output\\
 Goel et al.~\cite{GWW} & OWF & $O_\kappa(m^3 N^{1/2+\eta})$ & Expected size\\
-Shi et al.~\cite{Shi} & OWF & $\widetilde O_\kappa(\sqrt m\,N^{1/2+\eta})$ & Growing $m$\\
-Cong et al.~\cite{COP} & LWE & $O_\kappa(m\log^2 N)$ & Distributed setup\\
+Shi et al.~\cite{Shi} & PRG & $\widetilde O_\kappa(\sqrt m\,N^{1/2+\eta})$ & Growing $m$\\
+Cong et al.~\cite{COP} & LWE & $O_\kappa(m\log^2 N)$ & Full evaluation\\
 \midrule
 \textbf{Algorithm 1} & PRG & $O_{m,\varepsilon}(\kappa\log N+N^\varepsilon)$ & Fixed $m,\varepsilon$\\
 \textbf{Algorithm 2} & PRG & $O(\log N+m\kappa)$ & Exponential work\\
@@ -254,23 +257,117 @@ Cong et al.~\cite{COP} & LWE & $O_\kappa(m\log^2 N)$ & Distributed setup\\
 $O_\kappa$ suppresses polynomial factors in the security parameter.
 The tilde also suppresses polylogarithmic factors. The parameters
 $\eta,\varepsilon>0$ are arbitrary constants. OWF denotes a one-way
-function and LWE denotes learning with errors. The PRG rows show the seed length $\kappa$ explicitly.\par}
-\end{minipage}
-\end{center}
+function and LWE denotes learning with errors. Here $\kappa$ denotes the PRG seed length when explicit.\par}
+\end{table}
 
-The LWE row uses the full-domain construction of Cong, Orsini and
-Pohle~\cite{COP} with $\lceil\log N\rceil$ rounds of distributed setup.
-In a black-box group model, Zyskind~\cite{ZDPF} obtains cube-root and
-fourth-root dependence on $N$ under DDH and SXDH, respectively, for
-constant $m$. Our algorithms both use a single dealer. Algorithm~1
+For Cong, Orsini and Pohle, \cref{tab:dpf} gives the key size
+from~\cite[Table~1]{COP}. \Cref{tab:costs} counts rounds in their
+distributed protocol with block size $b=1$ and payload scaling~\cite[Sections~5.2--5.3]{COP}.
+For group-valued outputs with public parameters,
+Zyskind~\cite[Theorems~5.2 and~6.2]{ZDPF} obtains cube-root and fourth-root
+dependence on $N$ under DDH and SXDH, respectively, for constant $m$. Our algorithms both use a single dealer. Algorithm~1
 reduces the domain exponent at the cost of enumerating the query
 alphabet. Algorithm~2 permits exponential local work to give an
 additive bound on key length.
 
-\paragraph{Proof organization.}
-\Cref{sec:parity} constructs the weighted assignments.
-\Cref{sec:retrieval} turns them into a PIR and proves the parameter bounds.
-\Cref{sec:edges,sec:recursion} give the two DPF algorithms. The latter
-uses only the basic two-party tree from the former.
-\Cref{sec:verification} relates the mathematical statements to the Lean
-development and records the scope of the experiments.
+\paragraph{Generation and evaluation costs.}
+The time comparison in \cref{tab:costs} counts the operations in each
+specified construction. For the rectangular grid of \cite{BGI} write
+$P_\kappa(v)$ for the cost of expanding one seed to $v$ bits and put
+$G_m=\kappa\sqrt N+P_\kappa(\lceil 2^{(m-1)/2}\sqrt N\rceil)$,
+allowing a constant number of expansions for fixed $m$. For the
+amplified constructions, let $a_0$ denote the number of base instances
+and $D_{\rm base}$ the size of one base domain, separately for each row.
+The table counts the calls before accounting for coding and interpolation.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Work in the indicated algorithms. A point evaluation returns one
+share at one input. Full evaluation returns all $N$ shares.}\label{tab:costs}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Construction & Generation & Evaluation\\
+\midrule
+\cite[Algs.~3--4]{BGI} & $O_m(G_m)$ for the grid & $O_m(G_m)$ per point by expanding a row\\
+\cite[Section~4.4]{GWW} & $a_0$ base generations & $a_0$ full base vectors in the literal decoder\\
+\cite[Thm.~A.11]{Shi} & $a_0$ base generations & $a_0D_{\rm base}$ base point calls in the displayed sum\\
+\cite[Fig.~9]{COP} & Distributed protocol, $\lceil\log N\rceil$ broadcast rounds & Full evaluation, at least $N$ output writes\\
+\midrule
+Algorithm~1 & $2m(m-1)(q+1)$ calls & $2(m-1)(2^{q+1}-1)$ calls per point\\
+Algorithm~2 & Up to $2^{s+t}$ collision checks & Up to $2^s$ candidates and $(m-2)2^{2\kappa}$ inner terms\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\footnotesize\raggedright
+Algorithm~1 counts long PRG calls in addition to PIR work.
+Algorithm~2 uses the parameters in \eqref{eq:common-length} and
+\eqref{eq:field-width}, with the initial weight table computed separately.
+These are implementation counts. Different rows use different units.\par}
+\end{table}
+
+Writing a key of length $\Omega(\sqrt N)$ already requires a polynomial
+bound on $N$ for generation in time polynomial in the security parameter.
+Shi et al.~\cite[Section~2.2]{Shi} explicitly impose a polynomial domain.
+For fixed $m$ and $N\le\kappa^c$ with fixed $c$, Algorithm~1 reduces the
+$O_m(\kappa\sqrt N)$ grid bound to $O(\kappa\log N)$.
+Its polynomial evaluation time can have a much larger exponent.
+
+\FloatBarrier
+\subsection{Technical overview}\label{sec:overview}
+\paragraph{A small query alphabet from overlapping groups.}
+Let $n=\log N$ and regard an address as $n$ bits. A server will answer
+with the coefficients of a polynomial in $n$ variables. If its degree is
+at most $b$, the answer has $\sum_{j\le b}\binom nj$ bits, so we want
+$b$ much smaller than $n$. In a shift construction, the client sends a
+uniform vector to one server and adds a target-dependent shift to the
+other copy. Each coordinate of the shift is the product of a prescribed
+subset of address bits. Using every subset would require $2^n$ query
+bits. We restrict the dictionary to subsets of small groups. With
+linearly many groups of bounded size, its length is linear in $n$.
+
+The difficulty is that any strict majority of groups must together
+cover nearly every position, yet each factor in a monomial may use a
+position at most once. Disjoint groups fail the coverage requirement.
+With overlaps, one can give each position to the group with the highest
+score and leave ties unused. A fixed assignment breaks the shift
+identity when a winner is removed. In \cref{sec:parity} we vary the
+scores instead, counting a weight for every region of the comparison
+arrangement, including ties. The parities of the assignments on any
+remaining groups agree exactly with the weights obtained by starting
+with those groups alone. In \cref{sec:retrieval} this turns polynomial
+translation into deletion of groups. The only contribution left after
+adding the two replies is the requested database bit. Splitting one
+server at a time then works because its query indexes a polynomial-size
+table and the inner answer exponent can be chosen after the outer
+query constant is fixed.
+
+\paragraph{Why a directed edge needs a masked payload.}
+Run the PIR decoder on a database containing just a single one at the
+public input $x$. Each server contributes an inner product between
+its response at $x$ and a coefficient vector held by the client.
+A two-party DPF can hide the query and that vector on an edge if only
+one endpoint is visible. A coalition missing party $h$ nevertheless
+sees both endpoints of every edge among its members. We distribute
+each source's coefficient vector across all of its outgoing edges,
+so the share going to $h$ can absorb any change in that vector while
+all internal shares stay fixed. For source $h$ itself, every edge has
+a hidden endpoint. The proof in \cref{sec:edges} combines this masking
+argument with perfect PIR privacy. One traversal per edge suffices to
+sum over the entire query alphabet.
+
+\paragraph{Why fingerprints need repair.}
+The second construction in \cref{sec:recursion} bypasses PIR. To add a
+party, it shares the right root of the preceding two-party tree as a
+new point. This leaves a long common string of corrections generated
+from a short input. Ranking the attainable strings in lexicographic order
+would give a short index, but computing that index in a reduction could
+require listing the entire support. Instead, evaluate the string as a
+polynomial at a random field point. A collision would make decoding
+ambiguous. The real dealer detects such points and replaces them, giving
+perfect reconstruction. The reduction computes just the original
+fingerprint, paying for the rare replacement in its advantage bound.
+It never inverts the fingerprint. \Cref{sec:verification} records which
+statements are machine-checked and which cost estimates use the paper
+algorithms.

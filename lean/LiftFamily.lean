@@ -49,6 +49,31 @@ theorem upload_budget {n k s t d : ℕ} (hk : 0 < k) (hn : 0 < n)
     _ ≤ 5*n*2^d := Nat.mul_le_mul_right _ hs'
     _ = _ := by ring
 
+/-- The stronger unscaled answer guarantee is retained at the two-server level. -/
+theorem design_at {k d : ℕ} (hk : 0 < k)
+    (hD : ∀ n : ℕ, threshold k ≤ n →
+      ∃ (t s : ℕ) (A : Fin s → Finset (Fin n)),
+        0 < t ∧ threshold k*(t-1) ≤ n ∧ s ≤ 2*t+1 ∧ Odd s ∧
+        (∀ i, (A i).card ≤ d) ∧ Coverage A (3*t) ∧ Nonempty (Witness A))
+    (n : ℕ) (hn : 0 < n) :
+    ∃ (s b : ℕ) (A : Fin s → Finset (Fin n)) (F : Coeff A b),
+      hasShift F ∧ (∑ i, 2 ^ (A i).card) ≤ (5*2^d + 2^(threshold k))*n ∧
+      (∑ j ∈ range (b+1), n.choose j)^k ≤ 2^n := by
+  let C := 5*2^d + 2^(threshold k)
+  by_cases hnk : threshold k ≤ n
+  · obtain ⟨t,s,A,ht,htn,hs,ho,ha,hcov,⟨W⟩⟩ := hD n hnk
+    refine ⟨s,3*t,A,collect W (3*t),collect_shift W hcov (by simpa using ho), ?_, ?_⟩
+    · exact (upload_budget hk hn htn hs A ha).trans
+        (Nat.mul_le_mul_right _ (Nat.le_add_right _ _))
+    · exact answer_budget hk hnk ht htn
+  · refine ⟨1,0,singleGroup n,smallCoeff n,small_shift n,?_,?_⟩
+    · have he : 2^n ≤ C := (Nat.pow_le_pow_right (by decide : 0 < 2)
+          (Nat.le_of_not_ge hnk)).trans (Nat.le_add_left _ _)
+      have he' : C ≤ C*n := by
+        simpa only [mul_one] using Nat.mul_le_mul_left C (show 1 ≤ n from hn)
+      simpa [singleGroup] using he.trans he'
+    · simpa using (show 1 ≤ 2^n from Nat.two_pow_pos n)
+
 theorem design_family (D : Designs) : ShiftFamily := by
   intro k hk
   obtain ⟨d,hD⟩ := D (threshold k) (threshold_large hk)
@@ -57,21 +82,9 @@ theorem design_family (D : Designs) : ShiftFamily := by
       (Nat.le_add_left _ _)
   refine ⟨C,h1,?_⟩
   intro n hn
-  by_cases hnk : threshold k ≤ n
-  · obtain ⟨t,s,A,ht,htn,hs,ho,ha,hcov,⟨W⟩⟩ := hD n hnk
-    refine ⟨s,3*t,A,collect W (3*t),collect_shift W hcov (by simpa using ho), ?_, ?_⟩
-    · exact (upload_budget hk hn htn hs A ha).trans
-        (Nat.mul_le_mul_right _ (Nat.le_add_right _ _))
-    · apply (answer_budget hk hnk ht htn).trans
-      simpa only [one_mul] using Nat.mul_le_mul_right (2^n) h1
-  · refine ⟨1,0,singleGroup n,smallCoeff n,small_shift n,?_,?_⟩
-    · have he : 2^n ≤ C := (Nat.pow_le_pow_right (by decide : 0 < 2)
-          (Nat.le_of_not_ge hnk)).trans (Nat.le_add_left _ _)
-      have he' : C ≤ C*n := by
-        simpa only [mul_one] using Nat.mul_le_mul_left C (show 1 ≤ n from hn)
-      simpa [singleGroup] using he.trans he'
-    · have hh : 1 ≤ C * 2^n := Nat.mul_pos h1 (Nat.two_pow_pos _)
-      simpa using hh
+  obtain ⟨s,b,A,F,hF,hq,hb⟩ := design_at hk hD n hn
+  refine ⟨s,b,A,F,hF,hq,hb.trans ?_⟩
+  simpa only [one_mul] using Nat.mul_le_mul_right (2^n) h1
 
 /-- One theorem for all d+2 server counts and all positive inverse exponents. -/
 theorem short_from_designs (D : Designs) (d : ℕ) : Short d :=

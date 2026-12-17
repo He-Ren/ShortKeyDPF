@@ -1,15 +1,16 @@
 PASS three pdfLaTeX runs, no unresolved references or overfull boxes
 Main file: paper/shortkeys.tex
 Compiler: pdfTeX 3.141592653-2.6-1.40.24 (TeX Live 2022)
-Title:           From Logarithmic-Upload PIR to Full-Threshold Distributed Point Functions
-Author:          Yiping Liu
-Pages:           21
-Page size:       595.276 x 841.89 pts (A4)
-File size:       529827 bytes
-PASS PDF title, author, affiliation, email and mailto link
-PASS introductory comparison tables on pages 1 and 4
-PASS 13 references used and declared, including Zys26b and Zys26c on page 21
-PASS Appendix A on direct folding starts on page 18
-PASS AI disclosure including GPT-6.3 Astra on page 21
-PASS clean build of the 9-file TeX archive without shell escape, using main.tex
-PASS identical text and word coordinates in project and archive builds, 21/21 pages rendered
+Title: Logarithmic-Query Information-Theoretic PIR and Short-Key Full-Threshold Distributed Point Functions from PRGs
+Author: Yiping Liu
+ORCID: 0009-0000-5127-7921
+Pages: 25
+File size: 566302 bytes
+PASS PDF author, title, keywords, email, ORCID and GitHub link targets
+PASS five captioned tables, three diagrams and three protocol summaries
+PASS 13 bibliography items used and declared, with Hexagon landing pages
+PASS all 13 bibliography links in the PDF, including five ePrint landing pages
+PASS references in first-author order and AI disclosure on page 25
+PASS 25/25 pages rendered
+PASS clean compilation of nine TeX files via main.tex without shell escape
+PASS identical extracted text and word coordinates in the two builds

@@ -89,6 +89,70 @@ def castCost {d : ℕ} (h : n = d) (a : Calls κ B α n) : Calls κ B α d := h 
 theorem run_cast {d : ℕ} (G : Long κ B) (h : n = d) (a : Calls κ B α n) :
     run G (castCost h a) = run G a := by subst d; rfl
 
+/-! A complete endpoint traversal. Both children see the same expansion of
+their parent. The index on Calls charges for both subtrees even if the
+caller will inspect just one leaf of the returned table. -/
+
+def bindCalls {m : ℕ} (f : α → Calls κ B β m) :
+    {d : ℕ} → Calls κ B α d → Calls κ B β (m + d)
+  | _, .done x => f x
+  | _, .ask s next => .ask s (fun v => bindCalls f (next v))
+
+theorem run_bindCalls {m : ℕ} (G : Long κ B) (f : α → Calls κ B β m)
+    (p : Calls κ B α n) : run G (bindCalls f p) = run G (f (run G p)) := by
+  induction p with
+  | done => rfl
+  | ask s next ih => exact ih (G s)
+
+def visits : ℕ → ℕ
+  | 0 => 1
+  | d + 1 => visits d + visits d + 1
+
+theorem visits_eq (q : ℕ) : visits q = 2^(q+1) - 1 := by
+  have count (d : ℕ) : visits d + 1 = 2^(d+1) := by
+    induction d with
+    | zero => rfl
+    | succ d ih =>
+      rw [visits, pow_succ 2 (d+1)]
+      omega
+  rw [← count]
+  omega
+
+abbrev LeafTable (B : ℕ) := List Bool → Payload B
+
+def joinLeaves (left right : LeafTable B) : LeafTable B
+  | [] => fun _ => false
+  | a :: xs => if a then right xs else left xs
+
+/-- Only the requested depth is inspected. As for walk, any correction
+list of the wrong length gives zero and is padded to the stated cost. -/
+def traverseAll : (d : ℕ) → List (Correction κ) → Payload B → Node κ →
+    Calls κ B (LeafTable B) (visits d)
+  | 0, [], w, s =>
+    .ask s.seed fun x => .done (fun _ i => x.2 i ^^ (s.ctrl && w i))
+  | d+1, c :: cs, w, s =>
+    .ask s.seed fun x =>
+      bindCalls (fun left : LeafTable B =>
+        map (joinLeaves left) (traverseAll d cs w (stepBlock x.1 c s true)))
+        (traverseAll d cs w (stepBlock x.1 c s false))
+  | 0, _ :: _, _, _ => pad (fun _ _ => false) _
+  | _+1, [], _, _ => pad (fun _ _ => false) _
+
+theorem run_traverseAll (G : Long κ B) (xs : List Bool) (cs : List (Correction κ))
+    (w : Payload B) (s : Node κ) :
+    run G (traverseAll xs.length cs w s) xs = run G (walk xs cs w s) := by
+  induction xs generalizing cs s with
+  | nil =>
+    cases cs with
+    | nil => rfl
+    | cons => simp only [List.length_nil, traverseAll, walk, run_pad]
+  | cons a xs ih =>
+    cases cs with
+    | nil => simp only [List.length_cons, traverseAll, walk, run_pad]
+    | cons c cs =>
+      simp only [List.length_cons, traverseAll, run, run_bindCalls, run_map, joinLeaves, walk]
+      cases a <;> exact ih _ _
+
 abbrev Neighbor (i : I) := {j : I // j ≠ i}
 abbrev DealerIndex (I : Type) := Σ i : I, Neighbor i
 abbrev EvalIndex (i : I) (Q : Type) := Neighbor i × Bool × Q
@@ -130,6 +194,42 @@ def task (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
     let u := d.2.2
     let k := if side then pair.2 else pair.1
     map (fun v => W (if side then d.1.val else i) x u v) (endpoint c e κ k side u)
+
+def fullEndpoint (κ : ℕ) (k : Key κ B) (side : Bool) :
+    Calls κ B (Q → J → Bit) (visits q) :=
+  map (fun tab u => decode e (tab (bits (c u)))) (traverseAll q k.2.cs k.2.w ⟨k.1,side⟩)
+
+theorem run_fullEndpoint (k : Key κ B) (side : Bool) (u : Q) :
+    run G (fullEndpoint c e κ k side) u = run G (endpoint c e κ k side u) := by
+  simp only [fullEndpoint, endpoint, run_map, run_cast]
+  have aux (xs : List Bool) (hlen : xs.length = q) :
+      run G (traverseAll q k.2.cs k.2.w ⟨k.1,side⟩) xs =
+      run G (walk xs k.2.cs k.2.w ⟨k.1,side⟩) := by
+    rw [← hlen]
+    exact run_traverseAll _ _ _ _ _
+  rw [aux _ (by simp)]
+
+abbrev FullIndex (i : I) := Neighbor i × Bool
+
+variable [Fintype Q] in
+def fullTask (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
+    (key : Edge.Local I (Key κ B)) (d : FullIndex i) :
+    Calls κ B Bit (visits q) :=
+  match key d.1.val with
+  | none => pad 0 _
+  | some pair =>
+    let k := if d.2 then pair.2 else pair.1
+    map (fun tab => ∑ u, W (if d.2 then d.1.val else i) x u (tab u))
+      (fullEndpoint c e κ k d.2)
+
+variable [Fintype Q] in
+theorem run_fullTask (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
+    (key : Edge.Local I (Key κ B)) (d : FullIndex i) :
+    run G (fullTask c e W i x key d) =
+    ∑ u : Q, run G (task c e W i x key (d.1,d.2,u)) := by
+  cases h : key d.1.val with
+  | none => simp [fullTask, task, h, run_pad]
+  | some pair => simp only [fullTask, task, h, run_map, run_fullEndpoint]
 
 variable [Fintype I] [DecidableEq I] [Fintype Q]
 
@@ -197,5 +297,19 @@ theorem local_calls (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
     ∑ d : EvalIndex i Q, depth (task c e W i x key d) =
       2 * (Fintype.card I - 1) * 2^q * (q+1) := by
   simp [depth, local_count c]
+
+theorem serialized_full (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
+    (msg : I × I → Q × (J → Bit)) (r : Edge.Coins I (EdgeVector.Coins κ)) :
+    let ks := Edge.generate (DPF G c e) msg r
+    let l := EdgeFinal.send i ks
+    (∑ d, run G (fullTask c e W i x (EdgeWire.parse κ B q i l) d)) =
+      Edge.eval (DPF G c e) W i x (Edge.distribute ks i) := by
+  simpa only [Fintype.sum_prod_type, run_fullTask] using serialized G c e W i x msg r
+
+theorem full_calls (W : Edge.Weights I X Q (J → Bit) Bit) (i : I) (x : X)
+    (key : Edge.Local I (Key κ B)) :
+    ∑ d : FullIndex i, depth (fullTask c e W i x key d) =
+      2 * (Fintype.card I - 1) * (2^(q+1) - 1) := by
+  simp [depth, FullIndex, Fintype.card_prod, neighbors, visits_eq, Nat.mul_comm]
 
 end EdgeWork

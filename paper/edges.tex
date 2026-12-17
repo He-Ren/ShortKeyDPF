@@ -1,4 +1,5 @@
-\section[Sharing queries on edges]{Algorithm 1. Sharing queries on directed edges}\label{sec:edges}
+\FloatBarrier
+\section[Directed-edge DPF]{Algorithm 1. Directed-edge DPF}\label{sec:edges}
 This section proves \cref{thm:edge}. The compiler needs the linear
 reconstruction of \cref{def:pir} and a two-party DPF with vector payload.
 It first writes a point function as a sum indexed by PIR servers. It then
@@ -6,31 +7,31 @@ shares the summands in a way that tolerates the exposure of both endpoints
 of many two-party instances.
 
 \subsection{A two-party tree and its one-sided test}\label{sub:tree}
-We give the details of the tree of Boyle, Gilboa and
-Ishai~\cite[Theorem 3.3]{BGI2} to fix the security accounting.
+We instantiate the tree of Boyle, Gilboa and Ishai~\cite[Theorem~3.3 and Figure~1, full version]{BGI2}
+with one long generator and give the security accounting below.
 For a $q$-bit address and a $B$-bit payload $v$, write the generator output
 as
 \[
-        G(s)=((s_0,t_0),(s_1,t_1),H(s)).
+        G(s)=((s_0,\theta_0),(s_1,\theta_1),\mathsf{Leaf}(s)).
 \]
-Here $s$ and $s_0,s_1$ have $\kappa$ bits, $t_0,t_1$ are bits, and $H(s)$
+Here $s$ and $s_0,s_1$ have $\kappa$ bits, $\theta_0,\theta_1$ are bits, and $\mathsf{Leaf}(s)$
 has $B$ bits. The first two blocks are the branching output. A state is a
 seed and a control bit. The dealer starts from independent uniform roots
 with controls $0,1$. Each endpoint gets its own root, and both receive
 the same sequence of correction words.
 
 At an address bit $a$, expand both current seeds. Let
-$(s^e_j,t^e_j)$ be child $j$ of side $e\in\{0,1\}$. With $\bar a=1-a$
+$(s^e_j,\theta^e_j)$ be child $j$ of side $e\in\{0,1\}$. With $\bar a=1-a$
 send the correction
 \[
     \Delta=s^0_{\bar a}+s^1_{\bar a},\qquad
-    f_j=t^0_j+t^1_j+\Ind{j=a}\quad(j=0,1).
+    f_j=\theta^0_j+\theta^1_j+\Ind{j=a}\quad(j=0,1).
 \]
-A parent with control $t$ follows branch $j$ by replacing its raw child
-$(s_j,t_j)$ with $(s_j+t\Delta,t_j+t f_j)$. The dealer follows $a$
+A parent with control $\theta$ follows branch $j$ by replacing its raw child
+$(s_j,\theta_j)$ with $(s_j+\theta\Delta,\theta_j+\theta f_j)$. The dealer follows $a$
 and continues with the updated pair. At the leaves, with final seeds
-$s^0,s^1$, send $w=v+H(s^0)+H(s^1)$. To evaluate, an endpoint follows the
-bits of its input and returns $H(s)+tw$ from the final state $(s,t)$.
+$s^0,s^1$, send $w=v+\mathsf{Leaf}(s^0)+\mathsf{Leaf}(s^1)$. To evaluate, an endpoint follows the
+bits of its input and returns $\mathsf{Leaf}(s)+\theta w$ from the final state $(s,\theta)$.
 The endpoint role is public. Its key is the root followed by the $q$
 corrections and $w$, for a total of $\kappa+q(\kappa+2)+B$ bits.
 
@@ -49,7 +50,7 @@ Fix the visible state on the hidden path. At a step where the other seed
 is fresh uniform, replace the hidden branching output by a uniform block.
 For the fixed visible expansion there is a bijection between this block
 and $(\Delta,f_0,f_1,s')$, where $s'$ is the corrected hidden seed on
-the retained branch. In fact $\Delta$ recovers the hidden losing seed,
+the retained branch. In fact $\Delta$ recovers the hidden off-path seed,
 the two $f_j$ recover the hidden controls, and removing the gated
 correction from $s'$ recovers the remaining raw seed. The hidden parent
 control is the complement of the visible one. Thus the corrections are
@@ -57,7 +58,7 @@ uniform and the next hidden seed is uniform independently of them.
 This argument works with either endpoint visible.
 
 Replace the levels from root to leaf, ending with the hidden value of
-$H$. At that last transition the correction $w$ becomes uniform.
+$\mathsf{Leaf}$. At that last transition the correction $w$ becomes uniform.
 For a single test choose one of the $q+1$ transitions uniformly, sample
 the visible root and preceding uniform corrections, insert the appropriate
 part of the challenge output at this transition, and generate the suffix
@@ -70,26 +71,26 @@ sampled before this independent tree experiment.
 \end{proof}
 
 \begin{corollary}[Stretch from two children]\label{cor:stretch}
-Let $R=\lceil B/(\kappa+2)\rceil$. One can use only an expansion from
+Let $R_B=\lceil B/(\kappa+2)\rceil$. One can use only an expansion from
 $\kappa$ to $2\kappa+2$ bits in Algorithm~1. If $\eta$ bounds the
 base-generator tests below, the serialized advantage is at most
-$4(m-1)(q+1)(R+1)\eta$.
+$4(m-1)(q+1)(R_B+1)\eta$.
 \end{corollary}
 \begin{proof}
-At each of $R$ expansions retain the left child seed and emit the two
+At each of $R_B$ expansions retain the left child seed and emit the two
 control bits followed by the right seed. Keep the first $B$ emitted bits
 as the mask. Use one final full expansion of the retained seed for
 branching. A uniform expansion gives independent uniform emitted bits
 and continuation seed. For any long-output test, choose one of the
-$R+1$ calls uniformly. Simulate earlier chunks as uniform bits, insert
+$R_B+1$ calls uniformly. Simulate earlier chunks as uniform bits, insert
 the base challenge at the chosen call, then use real expansions for the
-remaining suffix. The signed long-output gap is $R+1$ times the signed
+remaining suffix. The signed long-output gap is $R_B+1$ times the signed
 gap of this test by telescoping. Truncation preserves uniformity. Apply
 this calculation to each test in \eqref{eq:edge}.
 \end{proof}
 
 \paragraph{Bit leaves.}
-A useful variant uses only the branching output and takes $H(s)$ to be
+A useful variant uses only the branching output and takes $\mathsf{Leaf}(s)$ to be
 the low bit of $s$ for $\kappa\ge1$. After the $q$ internal transitions
 the fresh hidden seed has a uniform low bit. This removes the last
 transition, yielding a real-to-uniform loss $q\delta$ and a two-message
@@ -97,11 +98,11 @@ loss $2q\delta$. Algorithm~2 uses this variant.
 
 \subsection{From a linear decoder to local keys}
 For $x\in\bits n$, let $e_x$ denote the database whose only one occurs at
-$x$. Define the public vector $W_i(x,u)=\Ans_i(e_x,u)$.
+$x$. Define the public vector $V_i(x,u)=\Ans_i(e_x,u)$.
 Running the PIR client at $a$ gives queries $Q_i$ and coefficient vectors
 $c_i$. With $v_i=\beta c_i$, correctness on $e_x$ says
 \begin{equation}\label{eq:row}
-             \sum_i \ip{v_i}{W_i(x,Q_i)}=\beta\Ind{x=a}.
+             \sum_i \ip{v_i}{V_i(x,Q_i)}=\beta\Ind{x=a}.
 \end{equation}
 Sending the coefficients themselves can leak the target. Even sharing
 each $(Q_i,v_i)$ on a single edge would let a coalition containing both
@@ -126,14 +127,33 @@ one dealer call.
 Suppose a party has an endpoint key $K$ on an edge with source $i$, and
 write $E(K,u)$ for that endpoint's $B$-bit output. The party computes
 \begin{equation}\label{eq:fold}
-             \sum_{u\in\bits q} \ip{E(K,u)}{W_i(x,u)}
+             \sum_{u\in\bits q} \ip{E(K,u)}{V_i(x,u)}
 \end{equation}
 for this key. It adds the resulting bits over its incident edges.
-The edge source determines the vector $W_i$ even for the incoming endpoint.
+The edge source determines the vector $V_i$ even for the incoming endpoint.
 
+\Cref{fig:edge} collects the steps for a fixed ordering of the parties.
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{.975\linewidth}
+\hrule height .85pt\smallskip
+{\small\bfseries\color{ink}Directed-edge DPF}\par\smallskip\hrule\smallskip
+\small
+\textbf{Generate.} On $(a,\beta)$ run the PIR client once. For each
+source $i$, split $\beta c_i$ into the $m-1$ payload shares
+$r_{ij}$ of \eqref{eq:shares}.\par
+\textbf{Distribute.} On every ordered edge $(i,j)$ make a fresh
+two-party vector DPF for $(Q_i,r_{ij})$. Send the left key to $i$
+and the right key to $j$, bundled with the party's other keys.\par
+\textbf{Evaluate.} At $x$, apply \eqref{eq:fold} to each incident
+endpoint using its source's public vector $V_i$. XOR the resulting bits.
+\par\smallskip\hrule height .85pt
+\end{minipage}
+\caption{Algorithm 1 uses one dealer invocation and only local evaluation.}\label{fig:edge}
+\end{figure}
 \begin{proof}[Proof of \cref{thm:edge}]
 Adding the two copies of \eqref{eq:fold} for an edge leaves only
-$\ip{r_{ij}}{W_i(x,Q_i)}$. Summing first over destinations and then over
+$\ip{r_{ij}}{V_i(x,Q_i)}$. Summing first over destinations and then over
 sources gives \eqref{eq:row}. Each party receives $2(m-1)$ endpoint
 keys, proving the exact bit count. If $2^n\le\kappa^k$, then
 $B\le C\kappa$ by \eqref{eq:short}. Use $\kappa+2\le3\kappa$ and
@@ -166,19 +186,53 @@ $2\cdot2(m-1)(q+1)\delta$. Any smaller coalition is a projection.
 \end{proof}
 
 \paragraph{Three parties.}
-If party $2$ is absent, the coalition knows both endpoint keys on edges
-$(0,1)$ and $(1,0)$. The two pads translated above are $M_{02}$ and
-$M_{12}$. They make the internal payloads agree in the coupling, while
-the four visible endpoints on edges touching party $2$ have already been
-replaced. The dealer did not need to predict which party would be absent.
+When party 2 is missing, the coalition has both endpoint keys on
+$(0,1)$ and $(1,0)$, as shown in \cref{fig:cut}. In the coupling,
+translating $M_{02}$ and $M_{12}$ preserves those internal payloads.
+Each of the four edges across the cut contributes one visible endpoint
+to the hybrid. The same generation procedure works for every missing party.
 
-\paragraph{Work.}
-Beyond the client computation and pad generation, the dealer generates
-$m(m-1)$ trees, each with two paths of $q$ expansions and two leaf masks.
-A direct local evaluation computes \eqref{eq:fold} for each of
-$2(m-1)$ keys. It uses $2^q$ endpoint evaluations per key and an equal
-number of public response vectors. For fixed $m,k$, $2^q\le N^C$.
-Together with the implementation in \cref{sec:retrieval}, this gives
-polynomial work in $N,\kappa$ for a generator with polynomial work in
-its input and output lengths. A small value of $B$ does not make the
-enumeration practical.
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Stealth,vertex/.style={circle,draw=ink,fill=white,thick,minimum size=7mm},
+edge/.style={->,thick,ink},hidden/.style={->,thick,accent,densely dashed},font=\small]
+\fill[ink!5,rounded corners] (-2.95,-.6) rectangle (2.95,.60);
+\node[vertex] (a) at (-2,0) {$0$};
+\node[vertex] (b) at (2,0) {$1$};
+\node[vertex,draw=accent,fill=accent!7] (c) at (0,2.5) {$2$};
+\draw[edge] (a) to[bend left=10] (b);
+\draw[edge] (b) to[bend left=10] (a);
+\draw[hidden] (a) to[bend left=11] node[left=1pt] {$r_{02}$} (c);
+\draw[hidden] (c) to[bend left=11] node[right] {$r_{20}$} (a);
+\draw[hidden] (b) to[bend right=11] node[right=1pt] {$r_{12}$} (c);
+\draw[hidden] (c) to[bend right=11] node[left] {$r_{21}$} (b);
+\draw[ink!60,dotted,thick] (-2.94,.80)--(2.94,.80);
+\node[right,ink] at (3,0) {Coalition};
+\node[right,accent] at (3,2.5) {Missing party};
+\end{tikzpicture}
+\caption{The coalition sees both halves of each solid edge and one
+half of each dashed edge. The dotted line is the cut.}\label{fig:cut}
+\end{figure}
+
+\paragraph{Full-domain evaluation.}
+The dealer generates $m(m-1)$ trees, using $2(q+1)$ calls to the
+long-output PRG for each. Evaluating every path separately costs
+$2(m-1)2^q(q+1)$ calls per party. Instead, traverse each endpoint tree
+once without early termination, following
+\cite[Section~3.2.3, full version]{BGI2}. A single expansion at each of the $2^q-1$
+internal nodes produces both children. Each of the $2^q$ leaves needs
+one further call for the payload mask. Thus a party makes exactly
+\begin{equation}\label{eq:traversal}
+ 2(m-1)(2^{q+1}-1)
+\end{equation}
+long-output calls, or $O(m2^q)$. With the stretch in \cref{cor:stretch},
+multiply these counts by $R_B+1$ for base-generator calls.
+
+All $m-1$ outgoing edges at party $i$ use the same public $V_i(x,u)$
+at a given leaf $u$. Visiting their leaves in the same order lets the
+party compute it once and reuse it. Each incoming edge uses one of
+the other sources, so $m2^q$ vector computations suffice per party.
+These counts exclude binary inner products and PIR preparation.
+For fixed $m,k$ we have $2^q\le N^C$, so \cref{sec:retrieval} gives
+polynomial work in $N,\kappa$ for a generator with polynomial cost in
+its input and output lengths.

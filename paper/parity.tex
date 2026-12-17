@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Consistent assignments by parity}\label{sec:parity}
 Let $X$ be a finite set of positions and $I$ a finite set of groups.
 Group $i$ is eligible at the positions in $H_i\subseteq X$. The sets
@@ -23,13 +24,39 @@ and $|H(S)\setminus U(S)|\le\max\{|S|-1,0\}$.
 \end{lemma}
 
 \paragraph{Why parity matters.}
-Take one position eligible for two groups. With both active, the two
+Take a position eligible for two groups, as in \cref{fig:cells}. With both active, the two
 strict wins and the tie each receive weight one. After deleting the second
 group, the second win and the tie both become the empty assignment and
 cancel. The first win survives. A probability distribution supported on
 disjoint assignments could not give both groups this singleton marginal.
 The example also explains why the proof must count lower-dimensional
 cells.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+  \draw[->,ink,thick] (-5,0)--(5,0) node[right] {$\Delta$};
+  \draw[very thick,accent] (-4.65,0)--(-.12,0) (.12,0)--(4.65,0);
+  \fill[ink] (0,0) circle (2.5pt);
+  \node at (-3.2,.52) {$\Delta<0$};
+  \node at (0,.52) {$\Delta=0$};
+  \node at (3.2,.52) {$\Delta>0$};
+  \node at (-3.2,-.45) {Group 2 wins};
+  \node at (0,-.45) {Tie};
+  \node at (3.2,-.45) {Group 1 wins};
+  \draw[->,ink] (-3.2,-.76)--(-2.15,-1.3);
+  \draw[->,ink] (0,-.76)--(-1.15,-1.3);
+  \draw[->,ink] (3.2,-.76)--(3.2,-1.3);
+  \node[fill=ink!6,rounded corners,inner sep=5pt] at (-1.6,-1.68)
+     {$\varnothing\ :\ 1+1=0$};
+  \node[fill=accent!10,rounded corners,inner sep=5pt] at (3.2,-1.68)
+     {$\{p\}\ :\ 1$};
+\end{tikzpicture}
+\caption{One position $p$ and three comparison cells. The score difference
+$\Delta$ is the score of group 1 minus that of group 2. After restricting
+the assignment to group 1, the two contributions to the empty set cancel
+in $\F$.}\label{fig:cells}
+\end{figure}
 
 \subsection{Scores and ties}
 Number the pairs $(i,p)\in I\times X$ by distinct nonnegative integers

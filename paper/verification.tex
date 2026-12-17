@@ -1,6 +1,11 @@
+\FloatBarrier
 \section{Verification and experiments}\label{sec:verification}
 \subsection{Machine-checked statements}
-The artifact uses Lean 4.19.0 and mathlib at the matching release.
+The \href{\artifacturl}{ShortKeyDPF repository} contains the
+\href{\artifacturl/tree/main/lean}{Lean~4 proofs} and
+\href{\artifacturl/tree/main/experiments}{experimental code}. Its replay script uses Lean 4.19.0 and the
+matching mathlib release. It checks 288 named axiom reports and traces
+the dependencies of every safe declaration in all 64 project modules.
 The proof is organized around the quantifiers in \eqref{eq:short}.
 Constants are chosen before the address length. The witness used by the
 main existence theorem is built from the coverage proof and the finite
@@ -21,7 +26,11 @@ A tree program in \code{EdgeWork} records one call for each long-generator
 expansion. Running it gives the same result as evaluating a parsed packet.
 The dealer makes $2m(m-1)(q+1)$ calls. One party makes
 $2(m-1)2^q(q+1)$ calls when evaluating every path separately.
-These counts exclude the PIR client and the vectors $W_i$.
+A second program passes both children of each expanded state to
+the subtrees. \code{EdgeWork.serialized\_full} proves equality to the
+original evaluation on parsed packets and \code{EdgeWork.full\_calls}
+proves \eqref{eq:traversal}. These counts exclude PIR queries and
+the public vectors $V_i$.
 For Algorithm~2, \code{RootWork} records $2(n+d\kappa)$ raw generator
 calls and a full grid of $2^{s+t}$ input--field pairs for exhaustive
 collision search. Its cached evaluation proves equality with the
@@ -29,8 +38,9 @@ recursive output. With the initial table $w_0$ given, a full sweep for
 the last party uses $d\,2^{2\kappa}$ inner-product summands. Stopping at
 an earlier party cannot increase this count.
 
-\begin{center}
-\small
+\begin{table}[tbp]
+\centering\small
+\caption{Selected finite results and their Lean declarations.}\label{tab:lean}
 \renewcommand{\arraystretch}{1.13}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -42,7 +52,7 @@ Mathematical step & Lean declarations \\
 Strict constraints and weights & \code{Cells.BF.correct}, \code{Cells.BF.witness} \\
 \Cref{lem:shift,lem:pair} & \code{ShiftPIR.shift\_identity}, \code{Cells.direct\_pir},
  \code{ShiftPIR.pir\_private} \\
-\Cref{lem:cover,lem:split} & \code{LiftPIR.cover\_exists}, \code{LiftPIR.answer\_budget},
+\Cref{lem:cover,lem:split} & \code{LiftPIR.cover\_exists}, \code{LiftPIR.answer\_budget}, \code{Paper.short\_two},
  \code{LiftPIR.Scheme.splitServer} \\
 \Cref{thm:pir}, including padding and counting &
  \code{Paper.short}, \code{Paper.short\_at}, \code{LiftPIR.AvailableAt.lower} \\
@@ -54,7 +64,7 @@ Strict constraints and weights & \code{Cells.BF.correct}, \code{Cells.BF.witness
  \code{NestedDPF.correct}, \code{CW.bad\_scaled}, \code{CW.repair\_good},
  \code{CoinsProof.joint\_bound} \\
 \Cref{thm:rec} on bit strings &
- \code{Verified.exists\_scheme}, \code{Budget.key\_bound},
+ \code{Verified.exists\_scheme}, \code{Budget.key\_exact}, \code{Budget.key\_bound},
  \code{RootPaper.wire\_advantage} \\
 \Cref{cor:pir} for both schemes &
  \code{EdgeResult.full}, \code{EdgeResult.pir\_privacy},
@@ -62,9 +72,9 @@ Strict constraints and weights & \code{Cells.BF.correct}, \code{Cells.BF.witness
  \code{RootPaper.pir\_advantage} \\
 \bottomrule
 \end{tabularx}
-\end{center}
+\end{table}
 
-The security statements quantify over finite tests. They account for
+The security statements in \cref{tab:lean} quantify over finite distinguishers. They account for
 the probability of repair, both choices of endpoint and the full joint
 view. In the recursive construction a nonempty list of challenges
 represents a uniform adversary tape, with repetitions retaining their
@@ -73,7 +83,13 @@ constructed by the reductions. In particular the
 reduction is meaningful for computationally bounded observers.
 
 \paragraph{Boundary of the formalization.}
-The kernel checks finite mathematical statements. The claims about
+The kernel checks finite mathematical statements. The arbitrary-length
+theorem \code{Paper.short\_at} is for PIR. The bundled DPF theorem
+\code{EdgeResult.full} uses $2^n$ addresses, with zero padding to cover
+other lengths in the text. For \cref{sec:vector},
+\code{Budget.vector\_budget} verifies the length inequality.
+The vector extension's security proof and the reuse of public vectors
+across outgoing edges are paper arguments. The claims about
 polynomial time follow from the algorithms and counts in the text,
 under the usual implementation of finite arrays, binary integers and
 field arithmetic. The proof uses finite bijections for some encodings.
@@ -87,12 +103,13 @@ lists the additional hypotheses and the parts checked in Lean.
 \subsection{Finite checks}
 Two independent computations of the parity table use rational comparison
 cells and integral difference constraints, respectively. The second
-takes an upper subset transform. The following counts range over every
+takes an upper subset transform. The counts in \cref{tab:parity} range over every
 active subset of each example. An event is a choice of prescribed wins
 on active incidences. A projection check compares two entire parity
 histograms.
-\begin{center}
-\small
+\begin{table}[tbp]
+\centering\small
+\caption{Exhaustive checks of the parity weights, summed over active sets.}\label{tab:parity}
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
 Groups & Positions & Events & Cells & Cells with top ties & Projections\\
@@ -106,7 +123,7 @@ Groups & Positions & Events & Cells & Cells with top ties & Projections\\
 \multicolumn{2}{@{}l}{Total}&1,425,943&5,062&4,102&363\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 The counts refer to the restricted comparisons needed by each active set.
 All upper-event bits and all exact weights agreed. Twenty-eight cells
@@ -147,12 +164,34 @@ Small seeds and SHAKE-based expansions are used solely to exercise
 identities. These observations provide no empirical estimate of PRG
 advantage.
 
+\paragraph{Traversal and vector checks.}
+For $m=2,3,4$ and $(q,B,\kappa)=(12,88,128)$, comparing one party's
+endpoint trees at all leaves gave $49{,}152$ matching outputs.
+Sharing prefixes reduced the total long-output calls over these tests
+from $638{,}976$ to $98{,}292$. With $n=\kappa=2$, two- and five-bit
+payloads, and the same party counts, the separate vector experiment
+checked $2{,}515{,}968$ outputs over every target, root tape, payload
+and evaluation point. It deliberately began at the colliding field
+point zero to exercise repair.
+
 \subsection{Open questions}
-The size of the constant multiplying $\log N$ is the main obstacle to
-using Algorithm~1. Can one realize the same answer exponent with a
-constant polynomial in its reciprocal? Can the sum in \eqref{eq:fold}
-be evaluated without iterating over the query alphabet? For Algorithm~2,
-efficient recovery of the common word would remove one cost, but the
-sums over all possible seeds would remain. A method that addresses
-both costs could turn the additive length bound into an efficient
-construction.
+\paragraph{Explicit covers.}
+The bipartite graph with groups on the left and positions on the right
+must connect every strict majority to all but fewer than $g$ positions.
+Can an explicit unbalanced disperser meet these parameters with degree
+$O(k\log^2(2k))$ and reduce public cover construction to $\poly(\log N)$
+time for fixed $k$? This would address cover selection. The separate
+parity table in \cref{sec:parity} would still require work.
+
+\paragraph{Direct shifts for more servers.}
+At the next split, an outer constant $C$ forces the inner construction
+to use exponent parameter $2kC$. Iterating this substitution leads to
+a tower of constants. Can a single shift identity for $m$ servers with
+privacy against $m-1$ avoid that recurrence? Even for two servers, can
+the upload multiplier be polynomial in $k$?
+
+\paragraph{Efficient local evaluation.}
+Can Algorithm~1 compute \eqref{eq:fold} without visiting the entire
+query alphabet? In Algorithm~2 both the recovery of the common word
+and the sums over possible roots present obstacles to efficient
+evaluation at additive key length.

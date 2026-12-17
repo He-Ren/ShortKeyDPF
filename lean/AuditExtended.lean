@@ -151,3 +151,15 @@ import RootPaper
 #print axioms PIRRow.gate_iff_zero
 #print axioms PIRRow.pack_word
 #print axioms PIRRow.fold_from_words
+
+#print axioms Budget.key_exact
+#print axioms Budget.vector_budget
+#print axioms EdgeWork.visits_eq
+#print axioms EdgeWork.run_traverseAll
+#print axioms EdgeWork.run_fullEndpoint
+#print axioms EdgeWork.run_fullTask
+#print axioms EdgeWork.serialized_full
+#print axioms EdgeWork.full_calls
+#print axioms LiftPIR.choose_bound
+#print axioms LiftPIR.Cover.count_witnesses
+#print axioms Paper.short_two

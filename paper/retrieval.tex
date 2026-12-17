@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{From assignments to private retrieval}\label{sec:retrieval}
 Let $X$ now be the $n$ address coordinates. For $z\in\F^X$ and $J\subseteq X$,
 write $z^J=\prod_{p\in J}z_p$ with empty product one. We use a collection of
@@ -20,8 +21,8 @@ their subsets agree. Define
 \]
 For the weights of \cref{lem:weights}, put
 \[
- R_S(U)=X\setminus U(S),\qquad
- G_S(z,y)=\sum_U \mu_S(U)\,z^{R_S(U)}
+ \mathcal U_S(U)=X\setminus U(S),\qquad
+ G_S(z,y)=\sum_U \mu_S(U)\,z^{\mathcal U_S(U)}
                     \prod_{i\in S} y_{i,U_i}.
 \]
 In particular $G_\varnothing=z^X$. Define the majority bit
@@ -48,8 +49,8 @@ In expanding $G_S(z,y+\sigma(z))$, let $R\subseteq S$ index those factors
 from which the $y$ variable was retained. Since all the assigned sets
 are disjoint, the other factors obey
 \[
- z^{R_S(U)}\prod_{i\in S\setminus R} z^{U_i}
-       =z^{R_R(U|_R)}.
+ z^{\mathcal U_S(U)}\prod_{i\in S\setminus R} z^{U_i}
+       =z^{\mathcal U_R(U|_R)}.
 \]
 The remaining expression depends only on $U|_R$. Summing by
 \eqref{eq:project} yields
@@ -65,7 +66,7 @@ It vanishes unless $R=\varnothing$, in which case it equals one.
 The same coefficients multiply $G_R$ in the left side of \eqref{eq:shift}.
 \end{proof}
 
-\subsection{The actual queries and answers}
+\subsection{The two-server PIR protocol}
 Draw $Q$ uniformly in $\F^{q_0}$. Send $Q$ and $Q+\sigma(a)$ to the two
 servers. For a query $Y$ and database address $x$, define a translation
 \[
@@ -83,6 +84,26 @@ $B=\sum_{j=0}^b\binom nj$ bits, taking $\binom nj=0$ for $j>n$.
 The client evaluates both answers at $u=a$ and adds them. Its two
 coefficient vectors are $(a^J)_{|J|\le b}$.
 
+The entire protocol uses a single shifted query pair, as summarized
+in \cref{fig:pir}.
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{.975\linewidth}
+\hrule height .85pt\smallskip
+{\small\bfseries\color{ink}Two-server PIR}\par\smallskip\hrule\smallskip
+\small
+\textbf{Public parameters.} Fix a cover, the polynomial $F$ of
+\eqref{eq:poly} and the order of subsets in both messages.\par
+\textbf{Query.} Pick $Q$ uniformly, send $Q$ and $Q+\sigma(a)$,
+and retain $a$.\par
+\textbf{Answer.} At each server, form \eqref{eq:answer} using its own
+query and send all coefficients of degree at most $b$.\par
+\textbf{Decode.} Add the two coefficient vectors and evaluate the
+resulting polynomial at $a$.
+\par\smallskip\hrule height .85pt
+\end{minipage}
+\caption{A translation of the query shifts the target without increasing the answer degree.}\label{fig:pir}
+\end{figure}
 \begin{lemma}[Two-server protocol]\label{lem:pair}
 The preceding protocol satisfies \cref{def:pir} with lengths $(q_0,B)$.
 \end{lemma}
@@ -109,51 +130,60 @@ $(1+x_1+a_1)(1+x_2+a_2)$. This illustrates the role of the empty-set
 label, whose shift is always one.
 
 \subsection{Parameters for two servers}
-Fix $k\ge1$. Set $r=4k$, $K=12rk=48k^2$, and $D_0=K(K+5)$.
-When $n\ge K$ let
+Fix an integer $k\ge1$. To separate the two estimates, define
 \[
-   t=\lfloor n/K\rfloor+1,\qquad s=2t+1,\qquad b=3t.
+ r=4k,\quad \lambda_r=\lceil\log r\rceil,\quad K=12k\lambda_r,\quad
+ D_0=K(\lceil\log K\rceil+7).
 \]
-The variable $t$ here counts groups up to a factor of two and is local
-to this parameter calculation.
+For $n\ge K$ put $g=\lfloor n/K\rfloor+1$, $s=2g+1$ and $b=3g$.
 
 \begin{lemma}[Coverage and answer size]\label{lem:cover}
-There are $s$ groups of size at most $D_0$ satisfying \eqref{eq:cover}.
-For these parameters $q_0\le 5\cdot 2^{D_0}n$ and $B^k\le 2^n$.
+Some $s$ groups of size at most $D_0$ satisfy \eqref{eq:cover}.
+They give $q_0\le 5\cdot 2^{D_0}n$ and $B^k\le 2^n$.
 \end{lemma}
 \begin{proof}
-Sample independently $D_0$ positions with replacement for each group
-and keep its distinct positions. For any strict majority $S$ and any
-set of $t$ positions, the probability that all groups in $S$ avoid that
-set is at most
+For each group, draw $D_0$ positions independently with replacement and
+retain the distinct positions. Fix a strict majority $S$ and a set of
+$g$ positions. Since $g/n\ge1/K$, the probability that all draws for $S$
+miss that set is at most
 \[
- (1-t/n)^{D_0t}\le 2^{-(K+5)t}.
+  (1-g/n)^{D_0g}\le 2^{-(\lceil\log K\rceil+7)g}.
 \]
-Indeed $t/n\ge 1/K$ and $(1-1/K)^K\le 1/2$ by Bernoulli's inequality
-applied to the reciprocal. There are at most $2^{n+s}$ choices of the
-pair, and $n+s\le Kt+2t+1<(K+5)t$. Some table avoids every failure.
-Each majority misses at most $t-1$ positions, and $|S|-1\le2t$.
-Also $s\le5n$, giving the query bound.
+Here $(1-1/K)^K\le 1/2$ follows by applying Bernoulli's inequality to
+the reciprocal. There are at most $2^s\binom ng$ pairs to consider.
+For a bound using only integer powers, take $v=4K$. The binomial theorem,
+$n\le Kg$ and $(v/(v+1))^K\ge1-K/(v+1)\ge3/4$ give
+\[
+ \binom ng\le v^g(1+1/v)^n\le (2v)^g=(8K)^g.
+\]
+This has the same order in the exponent as the familiar bound
+$\binom ng\le(en/g)^g\le(eK)^g$. Since $s\le3g$, the number of pairs is at
+most $2^{(\lceil\log K\rceil+6)g}$. The union bound is strictly below one.
+Thus some table leaves at most $g-1$ positions uncovered by any majority.
+The additional loss $|S|-1$ is at most $2g$, proving \eqref{eq:cover}.
+Summing at most $5n$ label families gives the stated query bound.
 
-By the binomial theorem, $Br^n\le r^b(r+1)^n$.
-Bernoulli's inequality gives
-$(r/(r+1))^k\ge1-k/(r+1)\ge3/4$.
-Using $r\le2^r$ we get
+For the answer length, the binomial theorem gives $Br^n\le r^b(r+1)^n$.
+Since $(r/(r+1))^k\ge1-k/(r+1)\ge3/4$ and $r\le2^{\lambda_r}$,
 \[
- 3^n B^k \le 4^n r^{bk}\le 4^n 2^{rbk}.
+ 3^n B^k\le4^n r^{bk}\le 4^n2^{\lambda_r bk}.
 \]
-Since $Kt\le n+K\le 2n$, we have $2rbk\le n$. Now
-$4^n 2^{n/2}\le6^n$, which proves the claim.
+Now $2\lambda_r bk=Kg/2\le(n+K)/2\le n$.
+Using $4^n2^{n/2}\le6^n$ proves the claim.
 \end{proof}
 
 For $1\le n<K$ use one group $H_1=X$, the polynomial
 $F(z,y)=y_{1,X}$, and $b=0$. Its shift is $z^X$, $q_0=2^n$ and $B=1$.
-The constant $C_2(k)=5\cdot2^{D_0}+2^K$ works for both cases.
-A fixed injection into longer query strings and a left inverse allow us
-to pad to any length at least $q_0$. On strings outside the image the
-server uses a fixed default decoded query. For the bound in
-\eqref{eq:short} one may pad to $C_2(k)n$. Padding to
-$\max(n,q_0)$ suffices in an implementation.
+Both cases therefore admit
+\begin{equation}\label{eq:constant}
+ C_2(k)=5\cdot2^{D_0}+2^K=2^{O(k\log^2(2k))},\qquad
+ q=C_2(k)n,\qquad B^k\le2^n .
+\end{equation}
+Indeed $K=O(k\log(2k))$ and $D_0=O(K\log K)$. For example, $k=4$
+gives $K=192$ and $D_0=2880$. Even this reduced multiplier is large.
+Any injection of queries into longer strings with a fixed left inverse
+implements padding. Decode unused strings to a fixed default query.
+Padding to $\max(n,q_0)$ suffices for \cref{thm:pir}.
 
 \subsection{Adding a server without losing the exponent}
 Suppose an outer protocol has $m$ servers and lengths $(q,B)$.
@@ -212,9 +242,9 @@ databases and at most $2^{m2^q B}$ tables.
 
 \paragraph{Uniform implementation.}
 The cover can be chosen by conditional expectation. Count the expected
-number of missed majority--set pairs after each partial choice of table
+number of missed majority--set pairs in the two-server construction after each partial choice of table
 entries. A pair contributes zero if already hit, and otherwise
-$(1-t/n)^a$ for $a$ remaining draws in its groups. Trying each next
+$(1-g/n)^a$ for $a$ remaining draws in its groups. Trying each next
 position and minimizing this sum preserves a value below one. These
 rational counts have polynomial bit length for fixed $k$. Enumerating
 all pairs costs $2^{O_k(n)}$ times a polynomial factor. Since

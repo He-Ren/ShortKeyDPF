@@ -7,7 +7,7 @@ PASS groups=5 positions=10 events=1419857 negative_cycles=28345 cells=4312 tied=
 == check_owner_pir.py ==
 PASS m=3 w=6 cells=94 cells_with_ties=50 marginals=12 F_terms=17 answer_degree=2<=2 query_bits=124 answer_bits=21 PIR_trials=64
 PASS m=5 w=10 cells=4312 cells_with_ties=3735 marginals=80 F_terms=1195 answer_degree=3<=3 query_bits=400 answer_bits=1081 PIR_trials=64
-All checks passed in 0.430s.
+All checks passed in 0.754s.
 == check_vector_dpf.py ==
 Compact two-server PIR: w=6, q=48, B=22, 396 checks OK
 Compact two-server PIR: w=10, q=80, B=176, 396 checks OK
@@ -41,4 +41,11 @@ gap=2: k=3, m=1, public terms=14, residual terms=15, residual public degree=1
 gap=2: k=6, m=2, public terms=4438, residual terms=5657, residual public degree=4
 fold: n=5, 32 independent ANF coefficients, 26694 output terms, 480 used pads, all identities exact, calls (hidden,public,gap)={(1, 2, 1): 550, (1, 2, 2): 45, (1, 3, 1): 640, (1, 3, 2): 45, (2, 3, 1): 380}
 privacy: 8 targets, 262144 states, all three pair histograms equal
-PASS 8 experiment programs
+== check_extensions.py ==
+PASS m=2 q=12 endpoints=2 paths=8192 separate=106496 shared=16382
+PASS m=2 k=2 n=2 field_bits=13 fingerprint_input=8 bodies=44 repairs=44 lengths=2,5 vector_outputs=9216
+PASS m=3 q=12 endpoints=4 paths=16384 separate=212992 shared=32764
+PASS m=3 k=2 n=2 field_bits=18 fingerprint_input=17 bodies=704 repairs=704 lengths=2,5 vector_outputs=147456
+PASS m=4 q=12 endpoints=6 paths=24576 separate=319488 shared=49146
+PASS m=4 k=2 n=2 field_bits=22 fingerprint_input=26 bodies=11264 repairs=11264 lengths=2,5 vector_outputs=2359296
+PASS 9 experiment programs

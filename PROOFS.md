@@ -7,10 +7,10 @@ Numbering follows [the manuscript](paper/shortkeys.pdf). In the formalization, d
 | Paper | File and declaration | Checked content |
 |---|---|---|
 | Definition 1 | [Lift](lean/Lift.lean), LiftPIR.Scheme | Queries from one tape, binary linear answer maps, reconstruction on every tape and a permutation for every missing party |
-| Theorem 2 | [Short](lean/Short.lean), Paper.short and Paper.short_at | For each d and k a constant is fixed before the database size. The proof supplies its own designs, including the Bellman–Ford witness. |
+| Theorem 2 | [Short](lean/Short.lean), Paper.short_two, Paper.short and Paper.short_at | For each d and k a constant is fixed before the database size. The proof supplies its own designs, including the Bellman–Ford witness. |
 | Theorem 2, converse | [LiftDomain](lean/LiftDomain.lean), LiftPIR.Available.lower and AvailableAt.lower | The table of all possible replies is injective, including for an arbitrary number of database bits. |
 | Definition 3, Theorem 4 | [EdgeResult](lean/EdgeResult.lean), EdgeResult.full, Verified and Guarantees | Encoded DPF, one-call dealer, exact reconstruction and length, the polynomial-cap length inequality and joint privacy for every fixed missing role |
-| Theorem 5 | [Final](lean/Final.lean), Verified.exists_scheme and exact_scheme, [Budget](lean/Budget.lean), Budget.key_bound, [RootPaper](lean/RootPaper.lean), RootPaper.wire_advantage | Finite field existence, actual keys, packed common word, reconstruction, length and security with repair |
+| Theorem 5 | [Final](lean/Final.lean), Verified.exists_scheme and exact_scheme, [Budget](lean/Budget.lean), Budget.key_exact and Budget.key_bound, [RootPaper](lean/RootPaper.lean), RootPaper.wire_advantage | Finite field existence, actual keys, packed common word, reconstruction, length and security with repair |
 | Corollary 6, Algorithm 1 | [EdgeRetrieve](lean/EdgeRetrieve.lean), EdgeRetrieve.pir and communication, [EdgeResult](lean/EdgeResult.lean), EdgeResult.pir_privacy | One Boolean reply, total transcript length and privacy with fixed payload |
 | Corollary 6, Algorithm 2 | [RootPaper](lean/RootPaper.lean), RootPaper.pir_correct_wire and pir_advantage, [Final](lean/Final.lean), Verified.pir_bits | Local decoding by known role, reconstruction from one-bit answers, privacy and exact transcript length |
 
@@ -24,14 +24,14 @@ Numbering follows [the manuscript](paper/shortkeys.pdf). In the formalization, d
 | Equation (8) | [ShiftCone](lean/ShiftCone.lean), Cells.direct_eq and direct_pir, [ShiftBellman](lean/ShiftBellman.lean), Cells.BF.correct, weight_eq and witness | Boolean inversion and finite synchronous relaxation for integral strict constraints. [ShiftSparse](lean/ShiftSparse.lean) bounds the legal table size. |
 | Lemma 10 | [ShiftMajority](lean/ShiftMajority.lean), ShiftPIR.majority_delta, [ShiftDelta](lean/ShiftDelta.lean), residual_degree and shift_identity | The statement needed for decoding is equality on all binary inputs, together with explicit coefficient extraction and the residual size bound. |
 | Lemma 11 | [ShiftPIR](lean/ShiftPIR.lean), ShiftPIR.pir_correct, pir_private, query_bits and answer_bits | Actual translated queries and shifted coefficients, together with privacy and message cardinalities |
-| Lemma 12 | [LiftCover](lean/LiftCover.lean), LiftPIR.cover_exists, [LiftBinomial](lean/LiftBinomial.lean), answer_budget, [LiftFamily](lean/LiftFamily.lean), design_family | Counting proof over sampled tables and an integer binomial bound, with a separate small-address case |
+| Lemma 12 | [LiftCover](lean/LiftCover.lean), LiftPIR.Cover.count_witnesses and cover_width, [LiftBinomial](lean/LiftBinomial.lean), choose_bound and answer_budget, [LiftFamily](lean/LiftFamily.lean), design_family | Counting proof over sampled tables and an integer binomial bound, with a separate small-address case |
 | Lemma 13 | [Lift](lean/Lift.lean), LiftPIR.Scheme.splitServer and privacy_test, [LiftBounds](lean/LiftBounds.lean), exponent_step | Both missing-party cases, virtual columns and the parameter recurrence |
 | Lemma 14 | [VectorTree](lean/VectorTree.lean), VectorTree.correct, [VectorSecurity](lean/VectorSecurity.lean), VectorSecurity.single_key, scale and reduction_range | Exact one-sided signed gap, averaging over q+1 test positions and range of the resulting test |
 | Corollary 15 | [EdgeStretch](lean/EdgeStretch.lean), EdgeStretch.exact_gap and privacy | Truncated output from R+1 ordinary expansions and the multiplied finite security loss |
 | Lemma 16 | [Nested](lean/Nested.lean), NestedDPF.correct and [Tree](lean/Tree.lean), NestedDPF.Tree.nested_correct | The local recursion selects the value at the preceding hidden right root. |
 | Lemma 17 | [Fingerprint](lean/Fingerprint.lean), CW.bad_card, bad_scaled and repair_good, [Compressed](lean/Compressed.lean), Compressed.perfect | Polynomial collision bound, deterministic fallback and recovery of every generated common word |
 | Lemma 18 | [Hybrid](lean/Hybrid.lean), [Security](lean/Security.lean), CoinsProof.joint_bound and security | Two central tests, four per link, resampling, and an additional loss of 2^(1−κ) after repair |
-| Operation counts | [EdgeWork](lean/EdgeWork.lean), run_setup, serialized, dealer_calls and local_calls, [RootWork](lean/RootWork.lean), raw_calls, repair_pairs, weights_eval and full_sweep | Counts for specified direct implementations, including equality to the mathematical evaluations |
+| Operation counts | [EdgeWork](lean/EdgeWork.lean), run_setup, serialized, serialized_full, run_fullEndpoint, dealer_calls, local_calls and full_calls, [RootWork](lean/RootWork.lean), raw_calls, repair_pairs, weights_eval and full_sweep | Counts for specified direct implementations, including equality to the mathematical evaluations |
 
 ## Appendix A · Information-theoretic PIR by direct folding
 
@@ -48,7 +48,31 @@ For Algorithm 1, [EdgeFinal](lean/EdgeFinal.lean) and [EdgePaper](lean/EdgePaper
 
 For Algorithm 2, [RootPaper](lean/RootPaper.lean) defines the adversary on lists of transmitted packets, including their order. Its wire_advantage uses CoinsProof.Bounds from [Security](lean/Security.lean). The reduction sees one endpoint at a time and can pass the adversary an unrepaired fingerprint of the common word. The proof bounds the change caused by repair. There is no inverse-fingerprint computation inside the PRG test.
 
-The two [audit](lean/Audit.lean) [modules](lean/AuditExtended.lean) request dependencies of the named results using Lean's print-axioms command. The clean replay compiled 64 modules with warnings treated as errors and checked 277 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
+The two [audit](lean/Audit.lean) [modules](lean/AuditExtended.lean) request dependencies of the named results using Lean's print-axioms command. The clean replay compiled 64 modules with warnings treated as errors and checked 288 dependency reports. The observed foundations are propext, Classical.choice and Quot.sound. The count is the number of printed reports, not a count of all lemmas in the project.
+
+## Definition review
+
+The review below follows the definitions behind the theorem names. It is a manual comparison with the manuscript. The separate [replay](reports/lean.txt) checks derivations in those definitions.
+
+### Address, answer and tape types
+
+* [LiftPIR.Scheme](lean/Lift.lean) requires additive database responses, reconstruction for every target, database and tape, and a single permutation coupling all visible queries for each missing party. The server receives its role, database and one query. An address is not an argument to its response.
+* [Available and Short](lean/LiftBounds.lean) require nonempty finite tape and answer index types, the actual answer cardinality and an actual scheme. The address and query types are functions into the two-element field. The retained roles give $d+2$ servers. The constant precedes the universal quantifier over the address length.
+* [Paper.short_two and Paper.short](lean/Short.lean) construct witnesses using cover_width and Cells.BF.witness. Neither has a design oracle as a premise. The proof of coverage bounds the count of bad pairs by $2^s\binom{n}{g}$. Its integer estimate $\binom{n}{g}\le(8K)^g$ yields $D_0=K(\lceil\log_2 K\rceil+7)$. For $k=4$ the parameters are $K=192$ and $D_0=2880$. Paper.short_at supplies the arbitrary-length PIR statement.
+
+### What the parties and the adversary receive
+
+* [EdgeResult.full](lean/EdgeResult.lean) fixes the PIR witness and codings before quantifying over the generator, secrets, coins and distinguishers. [EdgeRetrieve.gen, eval and game](lean/EdgeRetrieve.lean) use real packets. The local evaluator gets a role, a bit list and the public input. The test sees all roles except the missing one jointly. The theorem covers every finite adversary tape type, including a singleton. Probability statements use nonempty tapes. The combined theorem is for $2^n$ addresses. Padding other domains is explained in the manuscript.
+* [EdgeDirect.TreeBounds](lean/EdgeDirect.lean) bounds individual generator gaps at the boundary of the coalition. [VectorSecurity.gap](lean/VectorSecurity.lean) compares a random seed expansion with a uniform block. The factor four is obtained in EdgeDirect.security. It is not postulated as DPF security. The [stretch reduction](lean/EdgeStretch.lean) separately accounts for the number of base calls.
+* [RootPaper.packets and wire_advantage](lean/RootPaper.lean) select exactly the visible packets in order. They require a missing role in range, a nonempty list of challenges, positive seed length and the stated field size. Every seed tape is counted with multiplicity and the initial field draw is summed over. [Verified.exists_scheme](lean/Final.lean) supplies a field of the required size. [Compressed.run](lean/Compressed.lean) uses the received seed and the common fingerprint. The decoder does not get the original secret or generation tape.
+* [CoinsProof.Bounds](lean/Security.lean) compares explicit functions of a single PRG output with their uniform-block counterparts. The reduction uses the unrepaired evaluation point. The paid repair error is $2^{1-\kappa}$. No assumption bounds the DPF attacker's success directly. The proofs do not assert that any specific generator is secure.
+
+### Costs, extensions and trust boundary
+
+* [EdgeWork](lean/EdgeWork.lean) represents an oracle call by the indexed constructor ask. The run lemmas compare the generated program with the mathematical evaluator. The original count is $2(m-1)2^q(q+1)$. The full-tree program proves $2(m-1)(2^{q+1}-1)$ and equality after parsing. Caching public response vectors is a paper observation.
+* [Budget.key_exact](lean/Budget.lean) gives $2n+(4m-1)\kappa+2\lceil\log_2(T+1)\rceil+2$. Budget.vector_budget proves the arithmetic bound after adding the vector correction length. The vector protocol's security proof is in Section 5.4. The executable small cases are tested separately.
+* [The declaration audit](tools/audit_all.py) iterates over the compiled module data and traverses dependencies of all 2,535 safe declarations, including 1,374 theorem declarations. The 2,131 unsafe compiler entries are outside the kernel's safe proof language. They include generated specializations of standard operations. Every safe root is checked transitively. No custom axiom or sorryAx occurred. The only observed axioms were propext, Classical.choice and Quot.sound. The source scan in [verify.py](tools/verify.py) also rejects explicit unsafe code, placeholders and native_decide in the project modules.
+* This checks the project against the installed Lean kernel and mathlib. The interpretive review cannot exclude every possible modeling error. Appendix A has the hypotheses listed above. Machine runtime, executable sampling, computational hardness and the Python interpreter remain outside the proof.
 
 ## What the code does and does not certify
 
@@ -66,5 +90,6 @@ The proofs are finite. They include the parameter quantifiers and reductions use
 | [check_nested_seeds.py](experiments/check_nested_seeds.py) | Root recursion, finite-field operations and forced collisions |
 | [check_dpf_end_to_end.py](experiments/check_dpf_end_to_end.py) | Exhaustive tiny root tapes, repaired words and retrieval checks |
 | [check_pir_row_fold.py](experiments/check_pir_row_fold.py) | Direct folding example, finite row identities and a separate three-server query privacy enumeration |
+| [check_extensions.py](experiments/check_extensions.py) | Path and full-tree equality, call counts, repaired vector fingerprints, and nested vector recovery for two through four parties |
 
-[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. The eight tests are counted separately from this helper. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.
+[The shared tree code](experiments/dpf_triangle.py) supplies primitives used by other programs. The nine tests are counted separately from this helper. The executable examples use scaled parameters, including deliberately forced collisions. They check exact identities and message lengths. They cannot demonstrate asymptotic or computational security.

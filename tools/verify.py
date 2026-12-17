@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from audit_all import audit
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "lean"
@@ -47,7 +48,7 @@ expected = sum(len(re.findall(r"^#print axioms ", s, re.M)) for s in sources.val
 if not expected or "AuditExtended" not in sources:
     raise SystemExit("Missing audit file")
 for name, s in sources.items():
-    if re.search(r"^\s*(?:axiom|sorry|admit)\b", s, re.M):
+    if re.search(r"\b(?:axiom|sorry|admit|sorryAx|unsafe|native_decide|implemented_by|extern|ofReduceBool|ofReduceNat|trustCompiler|run_cmd|run_tac|elab_rules|macro_rules)\b", s, re.M):
         raise SystemExit(f"Unapproved declaration in {name}")
     if (SRC / (name + ".olean")).exists():
         raise SystemExit("Unexpected object in the source directory")
@@ -85,5 +86,6 @@ seen = {a.strip() for g in groups for a in g.split(",") if a.strip()}
 count = len(groups) + report.count("does not depend on any axioms")
 if seen - allowed or count != expected:
     raise SystemExit(f"Audit mismatch ({count}/{expected}), additional axioms {seen-allowed}")
+audit(args.lean, env, out, SRC, sources)
 print(f"PASS {len(checked)} modules, {count} axiom reports")
 print("Axioms observed:", ", ".join(sorted(seen)))

@@ -1,5 +1,6 @@
 import ShiftWitness
-import Mathlib.Data.Nat.Choose.Sum
+import LiftBinomial
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic.Ring
 
 /-!
@@ -46,6 +47,31 @@ abbrev Obstruction (s n : ℕ) := Finset (Fin s) × Finset (Fin n)
 
 variable {s n d t k : ℕ}
 
+/-- Restrict the right-hand witness to exactly t missed positions. -/
+def witnesses (s n t : ℕ) : Finset (Obstruction s n) :=
+  univ ×ˢ powersetCard t univ
+
+def blocks (k : ℕ) := Nat.clog 2 k + 7
+
+theorem count_witnesses (hk : 0 < k) (ht : 0 < t)
+    (hn : n ≤ k*t) (hs : s = 2*t+1) :
+    (witnesses s n t).card < 2^(blocks k*t) := by
+  have he : (witnesses s n t).card = 2^s * n.choose t := by
+    simp [witnesses, card_product, card_powersetCard]
+  have hp : 8*k ≤ 2^(3 + Nat.clog 2 k) := by
+    rw [Nat.pow_add]
+    exact Nat.mul_le_mul_left 8 (Nat.le_pow_clog Nat.one_lt_two k)
+  rw [he]
+  calc
+    _ ≤ 2^s * (2^(3 + Nat.clog 2 k))^t :=
+      Nat.mul_le_mul_left _ ((choose_bound hk hn).trans (Nat.pow_le_pow_left hp _))
+    _ = 2^(s + (3 + Nat.clog 2 k)*t) := by rw [Nat.pow_add 2 s, Nat.pow_mul]
+    _ < _ := by
+      apply Nat.pow_lt_pow_right (by decide)
+      unfold blocks
+      rw [Nat.add_mul, Nat.add_mul]
+      omega
+
 /-- d independent draws for one group: no restriction outside S. -/
 def allowed (d : ℕ) (p : Obstruction s n) (i : Fin s) :
     Finset (Fin d → Fin n) :=
@@ -56,11 +82,11 @@ def failures (d t : ℕ) (p : Obstruction s n) : Finset (Tape s n d) :=
     Fintype.piFinset (allowed d p)
   else ∅
 
-/-- The total multiplicity factor is 2^(k+5) per group in S. -/
+/-- The total multiplicity factor is 2^(⌈log₂ k⌉+7) per group in S. -/
 theorem row_count (hk : 0 < k) (p : Obstruction s n)
     (hn : n ≤ k*p.2.card) (i : Fin s) :
-    (allowed (k*(k+5)) p i).card * (if i ∈ p.1 then 2^(k+5) else 1) ≤
-    n^(k*(k+5)) := by
+    (allowed (k*blocks k) p i).card * (if i ∈ p.1 then 2^(blocks k) else 1) ≤
+    n^(k*blocks k) := by
   unfold allowed
   rw [Fintype.card_piFinset]
   by_cases hi : i ∈ p.1
@@ -81,46 +107,44 @@ theorem prod_mono {α : Type} (s : Finset α) (f g : α → ℕ) (h : ∀ a, f a
 
 theorem count_failures (hk : 0 < k) (hn : n ≤ k*t) (hst : s = 2*t+1)
     (p : Obstruction s n) :
-    (failures (k*(k+5)) t p).card * 2^((k+5)*t) ≤ (n^(k*(k+5)))^s := by
+    (failures (k*blocks k) t p).card * 2^(blocks k * t) ≤ (n^(k*blocks k))^s := by
   unfold failures
   split
   next hp =>
     have hts : t ≤ p.1.card := by omega
     have hnp := hn.trans (Nat.mul_le_mul_left k hp.2)
-    have fac : 2^((k+5)*p.1.card) =
-        ∏ i : Fin s, if i ∈ p.1 then 2^(k+5) else 1 := by
+    have fac : 2^(blocks k * p.1.card) =
+        ∏ i : Fin s, if i ∈ p.1 then 2^(blocks k) else 1 := by
       rw [prod_ite_mem, univ_inter, prod_const, Nat.pow_mul]
     apply (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide : 0 < 2)
-      (Nat.mul_le_mul_left (k+5) hts))).trans
+      (Nat.mul_le_mul_left (blocks k) hts))).trans
     rw [fac, Fintype.card_piFinset, ← prod_mul_distrib]
-    apply le_trans (prod_mono _ _ (fun _ => n^(k*(k+5))) (row_count hk p hnp))
+    apply le_trans (prod_mono _ _ (fun _ => n^(k*blocks k)) (row_count hk p hnp))
     simp
   next =>
     simp
 
 theorem count_union (hk : 0 < k) (hnp : 0 < n) (ht : 0 < t)
     (hn : n ≤ k*t) (hst : s = 2*t+1) :
-    (univ.biUnion (failures (s := s) (n := n) (k*(k+5)) t)).card <
-      (univ : Finset (Tape s n (k*(k+5)))).card := by
-  let D := n^(k*(k+5))
+    ((witnesses s n t).biUnion (failures (s := s) (n := n) (k*blocks k) t)).card <
+      (univ : Finset (Tape s n (k*blocks k))).card := by
+  let D := n^(k*blocks k)
   have hD : 0 < D^s := Nat.pow_pos (Nat.pow_pos hnp)
-  have hsum : s+n < (k+5)*t := by rw [Nat.add_mul]; omega
-  have hp : 2^(s+n) < 2^((k+5)*t) := by
-    exact Nat.pow_lt_pow_right (by decide) hsum
-  have he : (univ : Finset (Tape s n (k*(k+5)))).card = D^s := by
+  have hp := count_witnesses hk ht hn hst
+  have he : (univ : Finset (Tape s n (k*blocks k))).card = D^s := by
     simp only [D, card_univ, Tape, Fintype.card_fun, Fintype.card_fin]
   rw [he]
-  let u := univ.biUnion (failures (s := s) (n := n) (k*(k+5)) t)
-  have h1 : u.card * 2^((k+5)*t) ≤ 2^(s+n) * D^s := by
-    apply (Nat.mul_le_mul_right _ (card_biUnion_le (s := univ)
-      (t := failures (s := s) (n := n) (k*(k+5)) t))).trans
+  let u := (witnesses s n t).biUnion (failures (k*blocks k) t)
+  have h1 : u.card * 2^(blocks k * t) ≤ (witnesses s n t).card * D^s := by
+    apply (Nat.mul_le_mul_right _ (card_biUnion_le (s := witnesses s n t)
+      (t := failures (k*blocks k) t))).trans
     rw [sum_mul]
-    apply le_trans (sum_le_sum (s := univ) (fun p _ => count_failures hk hn hst p))
-    simp [D, Obstruction, Nat.pow_add]
+    apply le_trans (sum_le_sum (s := witnesses s n t) (fun p _ => count_failures hk hn hst p))
+    simp [D]
   by_contra! h
-  have hl := Nat.mul_le_mul_right (2^((k+5)*t)) h
+  have hl := Nat.mul_le_mul_right (2^(blocks k * t)) h
   have hlt := Nat.mul_lt_mul_of_pos_left hp hD
-  rw [Nat.mul_comm (D^s) (2^(s+n))] at hlt
+  rw [Nat.mul_comm (D^s) (witnesses s n t).card] at hlt
   exact (Nat.not_lt.mpr (hl.trans h1)) hlt
 
 /-- Deduplicating the draws recovers the actual group of positions. -/
@@ -132,15 +156,17 @@ theorem groups_size (f : Tape s n d) (i : Fin s) :
   simp
 
 theorem hit (f : Tape s n d)
-    (hf : f ∉ univ.biUnion (failures d t)) (S : Finset (Fin s))
+    (hf : f ∉ (witnesses s n t).biUnion (failures d t)) (S : Finset (Fin s))
     (hS : s < 2*S.card) :
     (univ \ S.biUnion (groups f)).card < t := by
   by_contra! h
-  let L := univ \ S.biUnion (groups f)
+  obtain ⟨L,hL,he⟩ := exists_subset_card_eq h
   apply hf
-  refine mem_biUnion.mpr ⟨(S,L),mem_univ _,?_⟩
+  have hmem : (S,L) ∈ witnesses s n t :=
+    mem_product.mpr ⟨mem_univ _,mem_powersetCard.mpr ⟨subset_univ _,he⟩⟩
+  refine mem_biUnion.mpr ⟨(S,L),hmem,?_⟩
   unfold failures
-  rw [if_pos (show s < 2*S.card ∧ t ≤ L.card from ⟨hS,h⟩)]
+  rw [if_pos (show s < 2*S.card ∧ t ≤ L.card from ⟨hS,he.ge⟩)]
   apply Fintype.mem_piFinset.mpr
   intro i
   apply Fintype.mem_piFinset.mpr
@@ -149,12 +175,12 @@ theorem hit (f : Tape s n d)
   · rw [if_pos hi]
     refine mem_sdiff.mpr ⟨mem_univ _,?_⟩
     intro hh
-    apply (mem_sdiff.mp hh).2
+    apply (mem_sdiff.mp (hL hh)).2
     exact mem_biUnion.mpr ⟨i,hi,mem_image.mpr ⟨j,mem_univ _,rfl⟩⟩
   · simpa only [if_neg hi] using mem_univ (f i j)
 
 theorem cover (f : Tape s n d) (hst : s = 2*t+1)
-    (hf : f ∉ univ.biUnion (failures d t)) :
+    (hf : f ∉ (witnesses s n t).biUnion (failures d t)) :
     Coverage (groups f) (3*t) := by
   intro S hS
   rw [Fintype.card_fin] at hS
@@ -164,16 +190,14 @@ theorem cover (f : Tape s n d) (hst : s = 2*t+1)
 
 end Cover
 
-/-- For every fixed K choose d=K(K+5).  The resulting s=2t+1 groups
+/-- For every fixed K choose d=K(⌈log₂ K⌉+7).  The resulting s=2t+1 groups
 cover all but fewer than t positions in every strict majority. -/
-theorem cover_exists :
-    ∀ K : ℕ, 6 < K → ∃ d : ℕ, ∀ n : ℕ, K ≤ n →
+theorem cover_width :
+    ∀ K : ℕ, 6 < K → ∀ n : ℕ, K ≤ n →
       ∃ (t s : ℕ) (A : Fin s → Finset (Fin n)),
         0 < t ∧ K*(t-1) ≤ n ∧ s ≤ 2*t+1 ∧ Odd s ∧
-        (∀ i, (A i).card ≤ d) ∧ Coverage A (3*t) := by
-  intro K hK
-  refine ⟨K*(K+5),?_⟩
-  intro n hn
+        (∀ i, (A i).card ≤ K*Cover.blocks K) ∧ Coverage A (3*t) := by
+  intro K hK n hn
   let t := n / K + 1
   have hk : 0 < K := by omega
   have hnp : 0 < n := by omega
@@ -184,5 +208,12 @@ theorem cover_exists :
   refine ⟨t,2*t+1,Cover.groups f,ht,?_,le_rfl,⟨t,rfl⟩,
     Cover.groups_size f,Cover.cover f rfl hf⟩
   exact Nat.mul_div_le n K
+
+theorem cover_exists :
+    ∀ K : ℕ, 6 < K → ∃ d : ℕ, ∀ n : ℕ, K ≤ n →
+      ∃ (t s : ℕ) (A : Fin s → Finset (Fin n)),
+        0 < t ∧ K*(t-1) ≤ n ∧ s ≤ 2*t+1 ∧ Odd s ∧
+        (∀ i, (A i).card ≤ d) ∧ Coverage A (3*t) := fun K hK =>
+  ⟨K*Cover.blocks K,cover_width K hK⟩
 
 end LiftPIR

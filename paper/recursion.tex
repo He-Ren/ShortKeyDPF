@@ -1,4 +1,5 @@
-\section[Root recursion]{Algorithm 2. Sharing roots and compressing corrections}\label{sec:recursion}
+\FloatBarrier
+\section[Recursive root-sharing DPF]{Algorithm 2. Recursive root-sharing DPF}\label{sec:recursion}
 The previous algorithm shares short queries and enumerates their alphabet.
 We now share a tree seed instead. For each additional party this costs one
 more tree whose address has $\kappa$ bits, independent of the database
@@ -8,7 +9,7 @@ this distinction without requiring the security reduction to invert a
 compressed string.
 
 \subsection{Sharing the remaining contribution}
-Use the bit-leaf tree of \cref{sub:tree}. Given a common word $C$, let
+For the bit-leaf tree of \cref{sub:tree} with common word $C$, let
 $L_C(s,x)$ and $R_C(s,x)$ be its left and right evaluations on seed $s$
 and address $x$. Each role fixes the starting control. All address and
 seed strings have fixed-length binary representations. Put
@@ -24,6 +25,27 @@ $\ell_0,\ldots,\ell_d$. Party $d+1$ receives $r_d$. No other right root
 is transmitted. The root pairs and the fingerprint randomness below
 form a single tape for one invocation of $\Gen$.
 
+\Cref{fig:roots} shows how a root is passed to the next tree during generation.
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Stealth,thick,font=\small,
+ treebox/.style={draw=ink,rounded corners,fill=ink!4,minimum width=14mm,minimum height=8mm}]
+\node[treebox] (a) at (0,0) {$C_0$};
+\node[treebox] (b) at (3,0) {$C_1$};
+\node (c) at (5.4,0) {$\cdots$};
+\node[treebox] (d) at (7.8,0) {$C_d$};
+\draw[->,ink] (-2,0)--node[above] {$(a,\beta)$} (a);
+\draw[->,accent] (a)--node[above] {$(r_0,1)$}(b);
+\draw[->,accent] (b)--node[above] {$(r_1,1)$}(c);
+\draw[->,accent] (c)--node[above] {$(r_{d-1},1)$}(d);
+\foreach \v/\j in {a/0,b/1,d/d}{
+\draw[->,ink] (\v.south)--++(0,-.75) node[below] {Party $\j$ gets $\ell_{\j}$};}
+\draw[->,ink] (d.east)--++(1.1,0) node[right] {$r_d$};
+\end{tikzpicture}
+\caption{Root sharing for $d\ge 2$. Each intermediate right root becomes
+the next hidden address. Party $d+1$ receives $r_d$. Every party also
+receives the same encoding of the corrections.}\label{fig:roots}
+\end{figure}
 \paragraph{Local evaluation.}
 At address $x$, party $0$ returns $L_{C_0}(\ell_0,x)$.
 Define a function $w_0:\cS\to\F$ by $w_0(u)=R_{C_0}(u,x)$.
@@ -57,16 +79,24 @@ over $\cS$ once. The cost of that loop is already exponential in the
 security parameter.
 
 \subsection{An exact code for the common word}
-The correction string has $n$ outer and $d\kappa$ inner branching
-corrections. Each takes $\kappa+2$ bits. Including the $d+1$ terminal bits
-gives $T$ as in \cref{thm:rec}. Let $\cC\subseteq\bits T$ be the set of
-\emph{distinct} strings produced over all targets, payloads and root
-pairs, with the generator fixed. The number of input bits is
-$s=n+1+2(d+1)\kappa$, so $|\cC|\le2^s$. In particular $\cC$ depends
-only on public parameters.
+Each of the $n$ outer and $d\kappa$ inner branching corrections uses
+$\kappa+2$ bits. Accounting also for one terminal bit per tree, the
+uncompressed length $T$ and the number $s$ of input bits are
+\begin{equation}\label{eq:common-length}
+ T=(n+d\kappa)(\kappa+2)+d+1,\qquad s=n+1+2(d+1)\kappa.
+\end{equation}
+The latter counts the address, payload and all root pairs.
+For fixed public parameters, the set $\cC\subseteq\bits T$ of distinct
+attainable strings therefore has size at most $2^s$. A rank among these
+strings would be short, but computing the rank could force the reduction
+to enumerate the same set that the decoder searches.
 
-Fix a representation of the field $K=\mathbb F_{2^t}$ by $t$-bit words,
-with $t=s+\kappa+\lceil\log(T+1)\rceil$. For $C\in\cC$ and $z\in K$, put
+We instead represent the elements of $K=\mathbb F_{2^t}$ by $t$ bits,
+where
+\begin{equation}\label{eq:field-width}
+ t=s+\kappa+\lceil\log(T+1)\rceil .
+\end{equation}
+For $C\in\cC$ and $z\in K$, put
 \[
   P_C(z)=\sum_{i=0}^{T-1} C[i] z^i,\qquad
   \cB_C=\{z\in K:\exists C'\in\cC\setminus\{C\},\ P_{C'}(z)=P_C(z)\}.
@@ -91,17 +121,36 @@ $\cC$ is unique.
 \end{proof}
 
 \paragraph{Transmitted keys.}
-Replace the common string on every channel by the same pair
-$(z',P_C(z'))$. The party receives its seed and the pair, with its role
-determined by the channel. It enumerates $\cC$ to recover the matching
-string and then evaluates as before. On malformed inputs any fixed
-default can be used. An exhaustive decoder must identify distinct words,
-since repeated tapes producing the same word are harmless.
-The dealer can use exhaustive search for both the collision check and the
-fallback. Repair ensures exact correctness even on the rare bad draws.
+The dealer sends the same pair $(z',P_C(z'))$ along with each party's
+private seed. Since the channel identifies the role, a party recovers the
+unique matching string by enumerating $\cC$ and then evaluates its share
+as before. Several tapes may generate this same string, so only a collision
+between distinct strings matters. On malformed inputs the decoder uses
+a fixed default. The resulting algorithm is summarized in \cref{fig:recursive}.
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{.975\linewidth}
+\hrule height .85pt\smallskip
+{\small\bfseries\color{ink}Recursive root-sharing DPF}\par\smallskip\hrule\smallskip
+\small
+\textbf{Generate.} Make the outer tree for $(a,\beta)$, then make
+one tree for each successive right root. Concatenate $C_0,\ldots,C_d$.\par
+\textbf{Compress.} Draw $z\in K$ uniformly. Apply \cref{lem:repair}
+and distribute $(z',P_C(z'))$ with the appropriate private seed.\par
+\textbf{Evaluate.} Recover $C$ by exhaustive search. Party 0 evaluates
+the left outer endpoint. Later parties compute the weights in
+\eqref{eq:rightweight} and return \eqref{eq:leftweight} or $w_d(r_d)$.
+\par\smallskip\hrule height .85pt
+\end{minipage}
+\caption{Algorithm 2 compresses one string shared by all parties.}\label{fig:recursive}
+\end{figure}
 
 \paragraph{Length.}
-Each key has $\kappa+2t$ bits. To verify the constant in
+Substituting $d=m-2$ into \eqref{eq:field-width} gives the exact count
+\[
+ L_2=\kappa+2t=2n+(4m-1)\kappa+2\lceil\log(T+1)\rceil+2.
+\]
+To verify the constant in
 \eqref{eq:root}, let $u=n+1+d\kappa$. Then
 $T+1\le u(\kappa+3)$ and $\kappa+3\le2^{\kappa+1}$.
 The elementary bound $2\lceil\log u\rceil\le u+1$ for positive integers
@@ -172,3 +221,33 @@ public field arithmetic, the adversary reductions can sample the prefix
 and suffix and compute the initial fingerprint in polynomial time.
 A field basis and its reduction polynomial may be fixed publicly and
 independently of the secret. No secret setup string is needed.
+
+\subsection{Vector payloads}\label{sec:vector}
+Let $\beta\in\F^\ell$ with $\ell\ge1$. Only the outer tree carries a
+vector. Replace its final bit by
+$w=\beta+\mathsf{Leaf}(s^0)+\mathsf{Leaf}(s^1)$, where $s^0,s^1$
+are its terminal seeds. The inner trees keep the scalar payload one.
+Equations \eqref{eq:leftweight} and \eqref{eq:rightweight} now multiply
+vector weights by scalar bits. The proof of \cref{lem:roots} applies
+coordinate by coordinate.
+
+Fingerprint only the $T-1$ bits remaining after the outer terminal
+correction is removed. This part depends on the address and the roots,
+so its support has size at most $2^{s-1}$ independently of $\ell$.
+Send $w$ separately in every key. With the field in \eqref{eq:field-width},
+\cref{lem:repair} still applies, giving exactly $L_2+\ell$ bits per key.
+For comparison, the direct vector version of Algorithm~1 replaces $B$
+by $\ell B$ in \eqref{eq:edge}, since each response coordinate carries a
+vector share.
+
+For $\ell\le\kappa$, take $\mathsf{Leaf}$ to be the first $\ell$ seed
+bits. The uniform hidden seed at the end of the path then masks all
+coordinates. Otherwise use $R_\ell=\lceil\ell/(\kappa+2)\rceil$ base
+expansions, emitting the blocks in \cref{cor:stretch} without the final
+branching expansion. Each of the two outer endpoint hybrids incurs at
+most $R_\ell\delta$ additional loss by replacing those blocks successively.
+Here $\delta$ also covers these tests. Thus the bound in
+\eqref{eq:advroot} increases by at most $2R_\ell\delta$ for long vectors
+and is unchanged for short vectors. The common tag and the separate
+correction are processed together in the adversary's view. The usual
+computational interpretation requires $\ell$ polynomial in $\kappa$.
