@@ -43,14 +43,6 @@ lake env python -B ../tools/verify.py -j 3
 
 For a conventional build, run `lake build` in the same folder. The verifier also checks axiom reports and makes a new object directory under `build/` on each run. It never needs the previous project's object files.
 
-### Windows checkout on D
-
-The convenience launcher uses an existing `D:\DPFLeanEnv\toolchain\bin\lean.exe` and a built `D:\DPFLeanEnv\mathlib`. It sets process-local paths for temporary files, caches and user data under this checkout, then restores them. It performs no installation. Run it in PowerShell from this directory.
-
-~~~powershell
-.\tools\replay-d.ps1 -Workers 3
-~~~
-
 ## Evidence
 
 * [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion, finite hybrids, the supplementary direct folding test, full-tree traversal and vector payloads.
