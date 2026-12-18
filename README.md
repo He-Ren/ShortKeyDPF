@@ -4,7 +4,11 @@
 
 [Yiping Liu](https://orcid.org/0009-0000-5127-7921) · Tsinghua University · <liu-yp23@mails.tsinghua.edu.cn>
 
-Read the [28-page manuscript](paper/shortkeys.pdf) or start at its [LaTeX source](paper/shortkeys.tex). The [theorem index](PROOFS.md) ties the statements to the source files. This is a research artifact, with no submission, peer-review, priority or production-security claim.
+**[Hexagon 2612.03547](https://hexagonmath.org/2612.03547)** · [PDF](paper/shortkeys.pdf) · [LaTeX](paper/shortkeys.tex) · [Theorem-to-Lean index](PROOFS.md) · [71 Lean 4 modules](https://github.com/He-Ren/ShortKeyDPF/tree/main/lean)
+
+Section 7.1 of the [17 December 2026 preprint](https://hexagonmath.org/2612.03547v1) links to the Lean proofs and experimental code in this repository. To check a particular result, look up its theorem number in the [proof index](PROOFS.md) and follow the link to the Lean declaration. The reproduction instructions below explain how to replay all 71 modules.
+
+This preprint has not been peer reviewed. The code is for research and is unsuitable for production use.
 
 ## What is proved
 
@@ -48,7 +52,7 @@ For a conventional build, run `lake build` in the same folder. The verifier also
 
 * [Experiment log](reports/experiments.txt) covers the parity construction, queries, edge keys, recursion, finite hybrids, the supplementary direct folding test, full-tree traversal, vector payloads and exhaustive prefix and closed-interval checks.
 * [Lean replay](reports/lean.txt) records strict compilation and the reported axiom dependencies. The [proof index](PROOFS.md) covers 71 modules and 349 named dependency reports. The new proofs include generic vector reconstruction, product hybrids, repair losses, finite key bounds and counts of specified operations. Applying the hybrid interfaces to the two concrete FSS instantiations and interpreting the resulting costs asymptotically remain paper arguments.
-* [Paper build](reports/paper.txt) records the PDF check. The [reference check](reports/references.md) links the 17 citations to the corresponding sources and passages.
+* [Paper build](reports/paper.txt) records the PDF check. The [reference check](reports/references.md) links the citations to the corresponding sources and passages.
 * [SHA-256 manifest](reports/SHA256SUMS) covers sources, the PDF, the scripts and the other reports. Paths are relative to the repository root.
 
 The logs come from a local replay with a prepared Lean/mathlib installation. The repository does not include third-party libraries or build products other than the paper PDF and verification reports.

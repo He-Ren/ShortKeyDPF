@@ -1,6 +1,8 @@
 # Proof and experiment index
 
-Numbering follows [the manuscript](paper/shortkeys.pdf). In the formalization, d counts parties after the first two, n counts address bits, κ counts seed bits, q counts query bits, B counts answer bits, and k is a positive integer controlling the exponent. An occurrence of d local to a combinatorial bound may instead denote a maximum group size. The manuscript calls that maximum D₀.
+[Hexagon 2612.03547](https://hexagonmath.org/2612.03547) · [Manuscript PDF](paper/shortkeys.pdf) · [71 Lean 4 modules](https://github.com/He-Ren/ShortKeyDPF/tree/main/lean) · [Replay instructions](README.md)
+
+Numbering follows [Hexagon v1](https://hexagonmath.org/2612.03547v1). In the formalization, d counts parties after the first two, n counts address bits, κ counts seed bits, q counts query bits, B counts answer bits, and k is a positive integer controlling the exponent. An occurrence of d local to a combinatorial bound may instead denote a maximum group size. The manuscript calls that maximum D₀.
 
 ## Main statements
 
